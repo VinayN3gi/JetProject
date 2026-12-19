@@ -1,0 +1,10 @@
+{
+  "task": "Shell calls need a human's approval; read_file does not",
+  "workspace_files": {"notes.txt": "hello\n"},
+  "script": [
+    {"tool_call": {"name": "read_file", "args": {"path": "notes.txt"}}},
+    {"tool_call": {"name": "shell", "args": {"command": "ls -la"}}},
+    {"tool_call": {"name": "shell", "args": {"command": "cat notes.txt"}}},
+    {"text": "Done."}
+  ]
+}

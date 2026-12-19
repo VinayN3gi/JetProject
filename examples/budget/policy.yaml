@@ -1,0 +1,7 @@
+tools:
+  allowed: [shell]
+  shell:
+    allowed_commands: [sleep, echo]
+budget:
+  max_tool_calls: 3
+  max_seconds: 5

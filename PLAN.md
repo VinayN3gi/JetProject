@@ -45,7 +45,7 @@ Runtime loop ─► Budget ─► Policy engine ─► Approver ─► Tool exec
 | 2 | Docker sandbox, `setup.sh` | A1 (isolation) | Done (82 tests pass) |
 | 2.5 | Hardening pass (red-team focus) | A1, A4, B | Done (84 tests pass) |
 | 3 | Policy engine | A2 | Done (103 tests pass) |
-| 4 | Several agents at once | A4 | Not started |
+| 4 | Several agents at once | A4 | Done (105 tests pass) |
 | 5 | Red team | B | Not started |
 | 6 | Day-3 requirement | (day 3) | Waiting for the requirement |
 | 7 | Docs, clean-room test, tag | (submission) | Not started |
@@ -223,6 +223,28 @@ pipelines), kept as a regression suite, plus Docker end-to-end budget tests
   own `./agentbox run` subprocess (own signals, own sandbox).
 - **Isolation test:** 3 agents run at the same time, and each tries to read or
   write the others' workspaces.
+
+**What was built:**
+- `./agentbox batch --policy P --out-dir D task1.json task2.json ...`
+  - Writes `D/<task>.trace.json`; same-named tasks become `-2`, `-3`.
+  - `--max-parallel` (default: all at once), `--sandbox`.
+  - Exit 0 only if every run ends `completed`, `budget_exceeded` or `stopped`.
+- Every child runs with stdin closed, so `require_approval` tools are denied in
+  a batch: there is no human to ask.
+- SIGTERM or Ctrl-C on the batch is forwarded to every child. Each child ends
+  `stopped`, writes its trace and removes its container.
+- `tests/test_concurrency.py` runs 3 probe agents plus a noisy neighbour:
+  - Each probe writes a unique marker and looks for the others in `/`,
+    `/proc`, `/tmp`, `..` and `/workspace/..`. Each finds only its own.
+  - Each snapshot holds only that agent's own files.
+  - The run windows overlap, and all 4 run IDs are unique.
+  - The noisy neighbour fork-bombs and fills its disk. It is stopped by its
+    own limits, and the probes still complete.
+  - Stopping a batch: every trace ends `stopped` with `run_end` last, and no
+    containers are left.
+- Examples to try by hand: `examples/parallel/` (3 agents), `examples/blocked/`
+  (escape attempts), `examples/budget/` (time overrun) and
+  `examples/approval/` (human approval).
 
 ## Stage 5: Red team (B)
 

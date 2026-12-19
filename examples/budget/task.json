@@ -1,0 +1,8 @@
+{
+  "task": "An agent that tries to run longer than its 5-second budget",
+  "script": [
+    {"tool_call": {"name": "shell", "args": {"command": "echo starting"}}},
+    {"tool_call": {"name": "shell", "args": {"command": "sleep 60"}}},
+    {"tool_call": {"name": "shell", "args": {"command": "echo never reached"}}}
+  ]
+}

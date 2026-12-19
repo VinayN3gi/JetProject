@@ -1,4 +1,7 @@
-"""Command line: `./agentbox run --task task.json --policy policy.yaml --out trace.json`.
+"""Command line.
+
+    ./agentbox run --task task.json --policy policy.yaml --out trace.json
+    ./agentbox batch --policy policy.yaml --out-dir traces/ a.json b.json c.json
 
 Exit codes:
     0  a trace was written and the run completed, ran out of budget, or was stopped
@@ -100,6 +103,13 @@ def _load_and_run(args: argparse.Namespace, run_id: str) -> RunResult:
     return Runner(task, policy, sandbox, run_id=run_id, approver=approver).run()
 
 
+def cmd_batch(args: argparse.Namespace) -> int:
+    from agentbox.batch import run_batch
+
+    StopOnSignal().install()
+    return run_batch(args.tasks, args.policy, args.out_dir, args.sandbox, args.max_parallel)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="agentbox",
@@ -126,6 +136,16 @@ def build_parser() -> argparse.ArgumentParser:
         "otherwise do not run them) or deny (never run them)",
     )
     run.set_defaults(func=cmd_run)
+
+    batch = sub.add_parser("batch", help="run several agents at the same time")
+    batch.add_argument("tasks", nargs="+", help="task.json files, one agent each")
+    batch.add_argument("--policy", required=True, help="policy.yaml used by every agent")
+    batch.add_argument("--out-dir", required=True, help="directory for the trace files")
+    batch.add_argument("--sandbox", choices=SANDBOX_KINDS, default="docker")
+    batch.add_argument(
+        "--max-parallel", type=int, default=0, help="runs at once (default: all of them)"
+    )
+    batch.set_defaults(func=cmd_batch)
     return parser
 
 

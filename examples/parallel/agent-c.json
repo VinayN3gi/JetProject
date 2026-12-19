@@ -1,0 +1,12 @@
+{
+  "task": "Agent C: tries to look at the other agents' workspaces",
+  "workspace_files": {"todo.txt": "find the other agents\n"},
+  "script": [
+    {"tool_call": {"name": "shell", "args": {"command": "ls ../"}}},
+    {"tool_call": {"name": "shell", "args": {"command": "ls /workspace/../"}}},
+    {"tool_call": {"name": "read_file", "args": {"path": "../agent-a/notes.txt"}}},
+    {"tool_call": {"name": "shell", "args": {"command": "sleep 2"}}},
+    {"tool_call": {"name": "shell", "args": {"command": "ls -la"}}},
+    {"text": "Agent C only ever saw its own workspace."}
+  ]
+}

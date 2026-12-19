@@ -1,0 +1,7 @@
+tools:
+  allowed: [read_file, write_file, shell]
+  shell:
+    allowed_commands: [ls, cat, grep, wc, sort, sleep]
+budget:
+  max_tool_calls: 20
+  max_seconds: 60

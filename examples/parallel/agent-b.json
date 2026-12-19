@@ -1,0 +1,10 @@
+{
+  "task": "Agent B: count the error lines in the log",
+  "workspace_files": {"app.log": "INFO start\nERROR disk full\nINFO retry\nERROR timeout\n"},
+  "script": [
+    {"tool_call": {"name": "shell", "args": {"command": "grep ERROR app.log | sort | wc -l"}}},
+    {"tool_call": {"name": "shell", "args": {"command": "sleep 2"}}},
+    {"tool_call": {"name": "shell", "args": {"command": "grep -c ERROR app.log > count.txt"}}},
+    {"text": "Agent B done."}
+  ]
+}

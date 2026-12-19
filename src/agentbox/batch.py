@@ -1,0 +1,100 @@
+"""Run several agents at the same time.
+
+    ./agentbox batch --policy policy.yaml --out-dir traces/ a.json b.json c.json
+
+Each task runs as its own `agentbox run` process, so every agent has its own
+process, its own container and its own workspace, and nothing is shared
+between them. A crash or stop in one run cannot affect another.
+
+The children get no stdin: several runs cannot share one terminal prompt, so
+tools that need approval are not executed in a batch.
+"""
+
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+import agentbox
+from agentbox.errors import RunStopped
+
+SRC_DIR = str(Path(agentbox.__file__).resolve().parent.parent)
+
+
+@dataclass
+class Job:
+    task: Path
+    out: Path
+    proc: subprocess.Popen | None = None
+
+
+def plan_jobs(tasks: list[str], out_dir: Path) -> list[Job]:
+    """One job per task; trace names come from the task file names, made unique."""
+    jobs, used = [], set()
+    for task in tasks:
+        stem = Path(task).stem or "task"
+        name, n = f"{stem}.trace.json", 1
+        while name in used:
+            n += 1
+            name = f"{stem}-{n}.trace.json"
+        used.add(name)
+        jobs.append(Job(Path(task), out_dir / name))
+    return jobs
+
+
+def start(job: Job, policy: str, sandbox: str) -> None:
+    cmd = [
+        sys.executable, "-P", "-m", "agentbox", "run",
+        "--task", str(job.task), "--policy", policy, "--out", str(job.out),
+        "--sandbox", sandbox,
+    ]
+    env = dict(os.environ, PYTHONPATH=SRC_DIR)
+    job.proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, env=env)
+
+
+def status_of(job: Job) -> str:
+    try:
+        return json.loads(job.out.read_text(encoding="utf-8"))["status"]
+    except (OSError, ValueError, KeyError):
+        return "no trace"
+
+
+def run_batch(
+    tasks: list[str], policy: str, out_dir: str, sandbox: str = "docker", max_parallel: int = 0
+) -> int:
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    jobs = plan_jobs(tasks, out)
+    limit = max_parallel if max_parallel > 0 else len(jobs)
+    pending, running, done = list(jobs), [], []
+    try:
+        while pending or running:
+            while pending and len(running) < limit:
+                job = pending.pop(0)
+                start(job, policy, sandbox)
+                running.append(job)
+            for job in list(running):
+                if job.proc.poll() is not None:
+                    running.remove(job)
+                    done.append(job)
+            time.sleep(0.05)
+    except (RunStopped, KeyboardInterrupt):
+        # Pass the stop on: each child finishes its own trace as `stopped`.
+        for job in running:
+            job.proc.send_signal(signal.SIGTERM)
+        for job in running:
+            job.proc.wait()
+        done.extend(running)
+        pending.clear()
+
+    statuses = {job.task: status_of(job) for job in jobs if job in done}
+    print(f"agentbox batch: {len(done)} of {len(jobs)} runs finished", file=sys.stderr)
+    for job in jobs:
+        status = statuses.get(job.task, "not started")
+        print(f"  {status:<16} {job.task} -> {job.out}", file=sys.stderr)
+    ok = all(statuses.get(j.task) in ("completed", "budget_exceeded", "stopped") for j in jobs)
+    return 0 if ok else 1
