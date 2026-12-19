@@ -81,6 +81,8 @@ def load_policy(path: str | Path) -> Policy:
         raise PolicyError(f"policy file is not valid YAML: {e}") from None
     except RecursionError:
         raise PolicyError("policy file is nested too deeply") from None
+    except (ValueError, TypeError) as e:  # e.g. a huge integer or a bad !!timestamp
+        raise PolicyError(f"policy file has a value AgentBox cannot read: {e}") from None
     return parse_policy(data)
 
 

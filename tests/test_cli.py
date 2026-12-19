@@ -82,6 +82,25 @@ class CliTest(unittest.TestCase):
         self.assertIn("invalid policy", doc["end_reason"])
         self.assertIn("steps", doc)
 
+    def test_hostile_inputs_never_crash_without_a_trace(self):
+        huge = "9" * 5000
+        cases = [
+            ("task.json", '{"script": [], "x": ' + huge + "}", "policy.yaml", "tools: {}\n"),
+            ("task.json", '{"script": []}', "policy.yaml", "budget: {max_tool_calls: " + huge + "}\n"),
+            ("task.json", '{"script": []}', "policy.yaml", "a: !!timestamp 2026-99-99\n"),
+        ]
+        for i, (tname, task, pname, policy) in enumerate(cases):
+            with self.subTest(case=i):
+                (self.tmp / tname).write_text(task, encoding="utf-8")
+                (self.tmp / pname).write_text(policy, encoding="utf-8")
+                out = self.tmp / f"trace{i}.json"
+                proc = agentbox(
+                    "run", "--task", str(self.tmp / tname), "--policy", str(self.tmp / pname),
+                    "--out", str(out), "--sandbox", "memory",
+                )
+                self.assertEqual(proc.returncode, 1, proc.stderr)
+                self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["status"], "error")
+
     def test_missing_task_writes_error_trace(self):
         out = self.tmp / "trace.json"
         proc = agentbox(

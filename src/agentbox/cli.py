@@ -13,6 +13,7 @@ cannot inject terminal escape sequences into the operator's screen.
 import argparse
 import signal
 import sys
+import traceback
 
 from agentbox import __version__
 from agentbox.errors import PolicyError, RunStopped, SandboxError, TaskError
@@ -79,6 +80,14 @@ def cmd_run(args: argparse.Namespace) -> int:
 
 
 def _run(args: argparse.Namespace, run_id: str) -> RunResult:
+    try:
+        return _load_and_run(args, run_id)
+    except Exception as e:  # never exit without a trace, whatever the input
+        traceback.print_exc(file=sys.stderr)
+        return failed_run(run_id, "error", f"internal error: {type(e).__name__}: {e}")
+
+
+def _load_and_run(args: argparse.Namespace, run_id: str) -> RunResult:
     try:
         task = load_task(args.task)
     except TaskError as e:

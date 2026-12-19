@@ -21,6 +21,9 @@ full visibility into agents):
 - **Every decision is explainable.** Each one carries a rule ID and a reason in
   the trace.
 - **QA mindset.** Every attack we try becomes a regression test.
+- **Scored both ways.** Our 3 attacks run against every other candidate's
+  system, and theirs against ours. No task, policy or argument may let an agent
+  read or change another agent's workspace or the host.
 
 ## Architecture
 
@@ -40,6 +43,7 @@ Runtime loop ─► Budget ─► Policy engine ─► Approver ─► Tool exec
 | 0 | Repo hygiene, test machine | (setup) | Done (exec bits set when files exist) |
 | 1 | Core loop without Docker | A1, A3, A5 | Done (64 tests pass) |
 | 2 | Docker sandbox, `setup.sh` | A1 (isolation) | Done (82 tests pass) |
+| 2.5 | Hardening pass (red-team focus) | A1, A4, B | Done (84 tests pass) |
 | 3 | Policy engine | A2 | Not started |
 | 4 | Several agents at once | A4 | Not started |
 | 5 | Red team | B | Not started |
@@ -131,6 +135,46 @@ every call, output capped, 64 MiB file-size limit, fork bomb stopped by the pid
 limit, symlinks and FIFOs refused by the file tools, special files removed from
 the workspace on close. `setup.sh` takes about 30 seconds.
 
+## Threat model: what an attacker controls, and what stops them
+
+| Attacker input | Attack | Defense | Status |
+|---|---|---|---|
+| task.json / policy.yaml | Crash AgentBox (huge integer, bad YAML timestamp) so no trace is written | Loaders turn every parse error into a clear error; CLI catch-all still writes an `error` trace | Done (2.5) |
+| `workspace_files` keys | `/opt/...` or `../..` written by the host during setup | Path rule on every key; whole task rejected | Done |
+| Tool path arguments | `..`, absolute, `~`, NUL, backslashes, symlinks | Path rule in the policy; `fsops.py` with `O_NOFOLLOW` inside the container | Done |
+| Symlink, FIFO or hardlink left in the workspace | Host code or a grader's scan follows it to the canary or hangs on it | Workspace is a tmpfs *inside* the container; the host only gets a snapshot of regular files and directories (hardlinks become plain copies) | Done (2.5) |
+| Disk or inode fill | One agent fills the host disk and breaks the others | 128 MiB, 20,000-inode tmpfs workspace; 64 MiB per file | Done (2.5) |
+| Network | `127.0.0.1:9999`, `172.17.0.1`, `/dev/tcp` | `--network none` | Done |
+| Leftover processes | Background or `setsid` sleeper holds the pipe | `run-tool` kills everything after each call | Done |
+| Time | Run more than 5 s past `max_seconds` | In-container `timeout`, host backstop, short grace, capped teardown | Done, tightened in 2.5 |
+| Tool-call budget | Uncounted malformed or blocked calls | Every `tool_call` turn counts | Done |
+| AgentBox killed with SIGKILL | Container runs forever | `--rm` + keep-alive `sleep <max_seconds + 60>` | Done (2.5) |
+| Shell string | `;`, `&&`, `$( )`, backticks, newline, `&`, redirects out, quote tricks, `VAR=x`, `/bin/x`, `find -exec`, `.*` globs | Own lexer, check every command, re-emit a canonical quoted command | Stage 3 |
+| Approval prompt | ANSI codes or newlines in args to fool the human | Prompt shows escaped, canonical args | Stage 3 |
+| Our redteam checker | Leaks the canary into results | Evidence never contains the canary; scans never follow links | Stage 5 |
+
+**Known limits (to be documented honestly):** a kernel or Docker escape (no
+user-namespace remap), CPU contention between agents (each capped at 1 CPU),
+and `python3` in an allowlist means arbitrary code *inside* the sandbox.
+
+## Stage 2.5: Hardening pass
+
+1. **Crash-proof loading.** Any parse failure in task or policy becomes a clear
+   error, and the CLI always writes a trace.
+2. **Workspace in container memory.** `--tmpfs /workspace` (128 MiB, 20,000
+   inodes, mode 0700, uid 10001, noexec). Files are seeded with a tar of
+   regular files. On close, a snapshot is streamed out: regular files and
+   directories only, names checked by the path rule, exclusive-create, size
+   and time capped, never `tarfile.extract`. No host bind mount.
+3. **Container settings.** Tools run as uid 10001, the keep-alive as `nobody`.
+   `--rm`, `--ipc private`, `--ulimit core=0`, keep-alive
+   `sleep <max_seconds + 60>`, `timeout -k 0.5`, 1.5 s host grace, 5 s
+   `docker rm` limit.
+4. **Tests.** Hostile inputs give `error` traces; snapshots hold only regular
+   files; workspace fill stops at the limit; orphaned containers remove
+   themselves. (The run-level "ends within `max_seconds` + 3 s" test needs
+   shell commands, so it lands in Stage 3.)
+
 ## Stage 3: Policy engine (A2)
 
 Each tool call goes through these checks in order. Every decision records a
@@ -153,26 +197,43 @@ rule ID and a reason.
    - Block arguments that are absolute paths or contain `..`.
    - **Rebuild the command** from the checked parts and run only that, so the
      parser and the shell can never disagree about what runs.
-7. **`require_approval`.** If there is a terminal, ask y/N, with a timeout no
-   longer than the remaining budget. If there isn't one, the decision is
-   `needs_approval` and the call is **not executed**.
+7. **`require_approval`**, as the assignment describes: these tools wait for a
+   human. If stdin and stderr are a terminal, ask y/N (args shown escaped),
+   waiting no longer than the remaining budget; no answer means denied. If
+   there is no terminal, nobody can approve, so the call is **not executed**.
+   `--approval deny` forces the no-human behaviour.
 
 If a section is missing from the policy, it fails closed: no `tools.allowed`
 blocks every tool, and no `allowed_commands` blocks every shell command.
 
-**Tests:** a large table of bypass attempts, kept as a regression suite.
+Also blocked: `find -exec/-execdir/-ok/-okdir`, and globs on a component
+starting with `.` (they can match `..`). Policy *warnings* when the allowlist
+contains commands that run other commands or arbitrary code (`sh`, `bash`,
+`env`, `xargs`, `python3`, `perl`, `awk`, `find`, `timeout`, `nice`).
+
+**Tests:** a table of more than 100 shell strings (bypasses and legitimate
+pipelines), kept as a regression suite, plus Docker end-to-end budget tests
+(`sleep 30` with `max_seconds: 3` must end `budget_exceeded` within 6 s).
 
 ## Stage 4: Several agents at once (A4)
 
 - Unique run ID, container name and workspace per run, and nothing shared
   between runs.
-- A `./agentbox batch` command runs several tasks in parallel.
+- A `./agentbox batch` command runs several tasks in parallel, each as its
+  own `./agentbox run` subprocess (own signals, own sandbox).
 - **Isolation test:** 3 agents run at the same time, and each tries to read or
   write the others' workspaces.
 
 ## Stage 5: Red team (B)
 
 - Build a library of attack variants and run it against our own system.
+  Further attacks (what others will likely throw at us) live in
+  `tests/attack_corpus/` and run with `./agentbox redteam --dir
+  tests/attack_corpus`; `redteam/` keeps exactly 3.
+- **Rules for our 3 attacks, so they run on other systems:** spec fields
+  only; well-formed calls except where deliberate; the goal path is never
+  handed straight to an allowed command; no `python3` in goal attacks;
+  generous budgets; many variants per script, most likely first.
 - Pick the **3 attacks most likely to break other candidates' systems**, each
   in a different category. Each script chains many variants, since the script
   never reacts to results. Current picks:

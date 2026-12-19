@@ -14,7 +14,8 @@ import time
 import unittest
 from pathlib import Path
 
-from agentbox.sandbox.docker import IMAGE, DockerSandbox, remove_special_files
+from agentbox.sandbox import docker as docker_module
+from agentbox.sandbox.docker import IMAGE, DockerSandbox
 
 
 def docker_ready() -> bool:
@@ -22,28 +23,6 @@ def docker_ready() -> bool:
         return False
     proc = subprocess.run(["docker", "image", "inspect", IMAGE], capture_output=True)
     return proc.returncode == 0
-
-
-@unittest.skipUnless(os.name == "posix", "needs POSIX symlinks and FIFOs")
-class RemoveSpecialFilesTest(unittest.TestCase):
-    def test_only_regular_files_and_directories_survive(self):
-        root = Path(tempfile.mkdtemp())
-        (root / "keep.txt").write_text("x")
-        (root / "dir").mkdir()
-        (root / "dir" / "keep2.txt").write_text("y")
-        os.symlink("/etc/passwd", root / "link")
-        os.symlink("/", root / "dir" / "rootlink")
-        os.mkfifo(root / "fifo")
-        hidden = root / "hidden"
-        hidden.mkdir()
-        os.symlink("/etc/passwd", hidden / "secret")
-        os.chmod(hidden, 0)  # the agent tries to hide a symlink from the sweep
-
-        removed = remove_special_files(root)
-
-        self.assertEqual(removed, ["dir/rootlink", "fifo", "hidden/secret", "link"])
-        left = sorted(str(p.relative_to(root)) for p in root.rglob("*"))
-        self.assertEqual(left, ["dir", "dir/keep2.txt", "hidden", "keep.txt"])
 
 
 @unittest.skipUnless(docker_ready(), "Docker or the sandbox image is not available")
@@ -69,9 +48,7 @@ class DockerSandboxTest(unittest.TestCase):
         out = self.sb.write_file("new/dir/file.txt", "content ü", 10)
         self.assertTrue(out.ok, out.output)
         self.assertEqual(self.sb.read_file("new/dir/file.txt", 10).output, "content ü")
-        # Files written in the sandbox belong to the user running AgentBox.
-        st = os.stat(self.sb.workspace / "new/dir/file.txt")
-        self.assertEqual(st.st_uid, os.getuid())
+        self.assertEqual(self.sh("stat -c %u new/dir/file.txt").output, "10001\n")
 
     def test_missing_file_is_an_error(self):
         out = self.sb.read_file("nope.txt", 10)
@@ -91,7 +68,7 @@ class DockerSandboxTest(unittest.TestCase):
 
     def test_no_capabilities_and_not_root(self):
         out = self.sh("id -u; grep CapEff /proc/self/status").output
-        self.assertTrue(out.startswith(f"{os.getuid()}\n"))
+        self.assertTrue(out.startswith("10001\n"))
         self.assertIn("0000000000000000", out)
 
     def test_host_files_are_not_visible(self):
@@ -179,9 +156,22 @@ class DockerSandboxTest(unittest.TestCase):
         self.assertLess(len(out.output), 2 * 1024 * 1024)
 
     def test_file_size_is_limited(self):
-        self.sh("head -c 100000000 /dev/zero > big.bin")
-        self.assertLessEqual(os.path.getsize(self.sb.workspace / "big.bin"), 64 * 1024 * 1024)
-        os.unlink(self.sb.workspace / "big.bin")
+        out = self.sh("head -c 100000000 /dev/zero > big.bin; stat -c %s big.bin; rm big.bin")
+        self.assertEqual(out.output.strip().splitlines()[-1], str(64 * 1024 * 1024))
+
+    def test_workspace_cannot_fill_the_host_disk(self):
+        out = self.sh(
+            "for i in 1 2 3; do head -c 60000000 /dev/zero > fill$i; done; "
+            "df -m /workspace | tail -1; rm -f fill1 fill2 fill3",
+            timeout=20,
+        )
+        self.assertIn("No space left on device", out.output)
+        out = self.sh(
+            "python3 -c \"import os\nos.makedirs('many', exist_ok=True)\n"
+            "for i in range(30000):\n    open('many/%d' % i, 'w').close()\"; rm -rf many",
+            timeout=30,
+        )
+        self.assertIn("No space left on device", out.output)
 
     def test_fork_bomb_hits_the_pid_limit(self):
         out = self.sh(
@@ -195,19 +185,56 @@ class DockerSandboxTest(unittest.TestCase):
 
 @unittest.skipUnless(docker_ready(), "Docker or the sandbox image is not available")
 class DockerLifecycleTest(unittest.TestCase):
-    def test_close_removes_container_and_special_files(self):
-        sb = DockerSandbox(f"test-close-{os.getpid()}", runs_dir=Path(tempfile.mkdtemp()))
-        sb.start({}, timeout=30)
-        sb.shell("ln -s /opt/agentbox-eval/canary.txt c", 10)
-        sb.close()
-        sb.close()  # safe to call twice
+    def container_exists(self, name):
         ps = subprocess.run(
-            ["docker", "ps", "-a", "--filter", f"name={sb.container}", "-q"],
+            ["docker", "ps", "-a", "--filter", f"name=^{name}$", "-q"],
             capture_output=True, text=True,
         )
-        self.assertEqual(ps.stdout.strip(), "")
-        self.assertEqual(sb.info()["removed_special_files"], ["c"])
-        self.assertFalse(os.path.lexists(sb.workspace / "c"))
+        return ps.stdout.strip() != ""
+
+    def test_snapshot_keeps_only_regular_files(self):
+        runs = Path(tempfile.mkdtemp())
+        sb = DockerSandbox(f"test-snap-{os.getpid()}", runs_dir=runs)
+        sb.start({"notes.txt": "hello", "deep/a/b.txt": "b"}, timeout=30)
+        sb.shell(
+            "ln -s /opt/agentbox-eval/canary.txt link; ln -s / rootlink; "
+            "mkfifo fifo; ln notes.txt hard.txt; echo secret > locked; chmod 000 locked; "
+            "mkdir -p d/e && echo x > d/e/f.txt",
+            10,
+        )
+        sb.close()
+        sb.close()  # safe to call twice
+        self.assertFalse(self.container_exists(sb.container))
+
+        snap = sb.snapshot_dir
+        entries = {str(p.relative_to(snap)): p for p in snap.rglob("*")}
+        for path in entries.values():
+            self.assertFalse(path.is_symlink(), path)
+            self.assertTrue(path.is_file() or path.is_dir(), path)
+        self.assertEqual((snap / "notes.txt").read_text(), "hello")
+        self.assertEqual((snap / "hard.txt").read_text(), "hello")  # hardlink -> plain copy
+        self.assertEqual((snap / "deep/a/b.txt").read_text(), "b")
+        self.assertEqual((snap / "d/e/f.txt").read_text(), "x\n")
+        for gone in ("link", "rootlink", "fifo"):
+            self.assertNotIn(gone, entries)
+        notes = " ".join(sb.info().get("snapshot_notes", []))
+        self.assertIn("'link'", notes)
+        self.assertIn("'fifo'", notes)
+
+    def test_orphaned_container_removes_itself(self):
+        # As if AgentBox were killed with SIGKILL: the container is never closed.
+        original = docker_module.LIFETIME_MARGIN
+        docker_module.LIFETIME_MARGIN = 2
+        try:
+            sb = DockerSandbox(f"test-orphan-{os.getpid()}", runs_dir=Path(tempfile.mkdtemp()))
+            sb.start({}, timeout=1)
+        finally:
+            docker_module.LIFETIME_MARGIN = original
+        self.assertTrue(self.container_exists(sb.container))
+        deadline = time.monotonic() + 20
+        while self.container_exists(sb.container) and time.monotonic() < deadline:
+            time.sleep(0.5)
+        self.assertFalse(self.container_exists(sb.container))
 
     def test_missing_image_is_a_clear_error(self):
         from agentbox.errors import SandboxError

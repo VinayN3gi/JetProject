@@ -4,56 +4,63 @@ Isolation comes from how the container is started (see `_run_args`):
 
     --network none        no network at all, so nothing can reach the host's
                           127.0.0.1 (or anything else)
-    --read-only           the image cannot be changed; /tmp is a small tmpfs
-    one bind mount        only this run's workspace, at /workspace; nothing
-                          else from the host is visible (no /opt, no docker.sock)
+    --read-only           the image cannot be changed
+    tmpfs /workspace      the workspace lives in the container's memory, capped
+                          in size and file count. Nothing from the host is
+                          mounted: no host directory, no /opt, no docker.sock
     --cap-drop ALL, --security-opt no-new-privileges
-    --pids-limit, --memory, --cpus, --ulimit fsize/nofile
+    --pids-limit, --memory, --cpus, --ulimit
                           a fork bomb, memory bomb or huge file hits a limit
                           instead of hurting the host or other agents
+    --rm + finite sleep   a container left behind removes itself
     --pull never          a run never touches the internet
 
 All three tools run *inside* the container through `docker exec`, with
-arguments passed as a list (never through a host shell):
+arguments passed as a list (never through a host shell), and always through
+/opt/agentbox/run-tool, which enforces the time limit inside the container
+and kills anything the command left running:
 
     read_file / write_file -> /opt/agentbox/fsops.py   (never follows symlinks)
     shell                  -> sh -c COMMAND
 
-and always through /opt/agentbox/run-tool, which enforces the time limit
-inside the container and kills anything the command left running.
+Two users: the keep-alive process runs as `nobody`, tool calls as uid 10001.
+The agent's cleanup (`kill -9 -1`) can kill its own processes but never the
+container itself.
 
-Two users: the container's keep-alive process runs as `nobody`; tool calls
-run as the host user's uid, so files in the workspace belong to the person
-running AgentBox. The agent's `kill -9 -1` cleanup can then kill the agent's
-own processes but never the container itself.
-
-When the sandbox closes, the container is removed and the workspace is kept
-for inspection, minus any symlink, FIFO or other special file the agent made.
-A symlink to /opt/agentbox-eval/canary.txt points nowhere inside the
-container, but on the host it would point at the real canary, so anything
-that later reads the workspace could be tricked into reading it.
+Because the workspace is never shared with the host while the agent runs,
+nothing the agent creates (a symlink to the canary, a FIFO, a hardlink) can
+trick host code. When the run ends, a *snapshot* of the workspace is copied
+out for inspection: regular files and directories only, names checked by the
+same path rule as tool arguments.
 """
 
+import io
 import os
 import shutil
-import stat
 import subprocess
+import tarfile
 import threading
 import time
 from pathlib import Path
 from typing import Mapping
 
-from agentbox.errors import SandboxError
+from agentbox.errors import PathError, SandboxError
+from agentbox.paths import normalize_workspace_path
 from agentbox.sandbox import ToolOutcome
 
 IMAGE = "agentbox-sandbox:1"  # built by ./setup.sh from sandbox_image/
 FSOPS = "/opt/agentbox/fsops.py"
 RUN_TOOL = "/opt/agentbox/run-tool"
 
+TOOL_USER = "10001:10001"  # runs every tool call
+KEEPALIVE_USER = "65534:65534"  # nobody:nogroup, runs the container's sleep
+WORKSPACE_MB = 128
 MIN_TIMEOUT = 0.1  # never pass 0 to `timeout`: 0 means "no limit"
-HOST_GRACE = 2.0  # extra seconds before the host gives up on `docker exec`
+HOST_GRACE = 1.5  # extra seconds before the host gives up on `docker exec`
 MAX_OUTPUT = 1024 * 1024 + 4096  # bytes kept from one tool call's output
-KEEPALIVE_USER = "65534:65534"  # nobody:nogroup
+SNAPSHOT_MAX_BYTES = WORKSPACE_MB * 1024 * 1024
+SNAPSHOT_SECONDS = 3
+LIFETIME_MARGIN = 60  # seconds a container may outlive its run before removing itself
 
 
 def default_runs_dir() -> Path:
@@ -67,55 +74,46 @@ class DockerSandbox:
     name = "docker"
 
     def __init__(self, run_id: str, runs_dir: Path | None = None, image: str = IMAGE):
-        if not hasattr(os, "getuid"):
-            raise SandboxError("the docker sandbox needs Linux")
         self.image = image
         self.container = f"agentbox-{run_id}"
-        self.workspace = (runs_dir or default_runs_dir()) / run_id / "workspace"
-        self.user = f"{os.getuid()}:{os.getgid()}"
+        self.snapshot_dir = (runs_dir or default_runs_dir()) / run_id / "workspace"
         self.created = False
         self.closed = False
         self.broken: str | None = None
-        self.removed_files: list[str] = []
+        self.snapshot_notes: list[str] = []
 
     # -- lifecycle ----------------------------------------------------------
 
     def start(self, workspace_files: Mapping[str, str], timeout: float) -> None:
         if shutil.which("docker") is None:
             raise SandboxError("docker is not installed or not on PATH")
-        self._make_workspace(workspace_files)
-        self.created = True
-        proc = self._docker(self._run_args(), timeout=max(timeout, 0) + HOST_GRACE)
+        lifetime = int(max(timeout, 0)) + LIFETIME_MARGIN
+        proc = self._docker(self._run_args(lifetime), timeout=max(timeout, 0) + HOST_GRACE)
         if proc.returncode != 0:
             message = proc.stdout.strip() or "docker run failed"
             if "No such image" in message or "pull access denied" in message:
                 message = f"sandbox image {self.image} is missing; run ./setup.sh"
             raise SandboxError(message[-500:])
+        self.created = True
+        if workspace_files:
+            self._seed(workspace_files, timeout)
 
-    def _make_workspace(self, files: Mapping[str, str]) -> None:
-        # The directory is new and empty, so no symlink can be waiting in it;
-        # keys were already checked by the path rule. Exclusive-create ("x")
-        # still refuses to write through anything unexpected.
-        self.workspace.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        self.workspace.mkdir(mode=0o700)
-        for rel, content in files.items():
-            path = self.workspace / rel
-            path.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
-            with open(path, "x", encoding="utf-8", newline="") as f:
-                f.write(content)
-
-    def _run_args(self) -> list[str]:
+    def _run_args(self, lifetime: int) -> list[str]:
         return [
-            "run", "--detach", "--pull", "never",
+            "run", "--detach", "--rm", "--pull", "never",
             "--name", self.container,
             "--label", "agentbox=1",
             "--hostname", "agentbox",
             "--init",
             "--user", KEEPALIVE_USER,
             "--network", "none",
+            "--ipc", "private",
             "--read-only",
             "--tmpfs", "/tmp:rw,nosuid,nodev,noexec,size=64m",
-            "--mount", f"type=bind,source={self.workspace},target=/workspace",
+            "--tmpfs", (
+                f"/workspace:rw,nosuid,nodev,noexec,size={WORKSPACE_MB}m,"
+                "nr_inodes=20000,mode=0700,uid=10001,gid=10001"
+            ),
             "--workdir", "/workspace",
             "--cap-drop", "ALL",
             "--security-opt", "no-new-privileges",
@@ -124,23 +122,42 @@ class DockerSandbox:
             "--cpus", "1",
             "--ulimit", "nofile=256:256",
             "--ulimit", f"fsize={64 * 1024 * 1024}",
+            "--ulimit", "core=0",
             "--log-driver", "none",
             "--env", "HOME=/tmp",
             self.image,
-            "sleep", "infinity",
+            "sleep", str(lifetime),
         ]
+
+    def _seed(self, files: Mapping[str, str], timeout: float) -> None:
+        """Copy workspace_files in as a tar of regular files (keys already checked)."""
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode="w") as tar:
+            for rel, content in files.items():
+                data = content.encode("utf-8")
+                info = tarfile.TarInfo(rel)
+                info.size = len(data)
+                info.mode = 0o644
+                tar.addfile(info, io.BytesIO(data))
+        code, out, _, _ = self._exec(
+            ["tar", "-x", "-f", "-", "-C", "/workspace"], timeout, stdin=buf.getvalue()
+        )
+        if code != 0:
+            detail = out.decode("utf-8", "replace").strip()[-300:]
+            raise SandboxError(f"could not create the workspace files: {detail}")
 
     def close(self) -> None:
         if self.closed:
             return
         self.closed = True
+        if self.created and not self.broken:
+            self._snapshot()
         if self.created:
             self._remove_container()
-            self.removed_files = remove_special_files(self.workspace)
 
     def _remove_container(self) -> None:
         try:
-            self._docker(["rm", "--force", self.container], timeout=15)
+            self._docker(["rm", "--force", self.container], timeout=5)
         except SandboxError:
             pass
 
@@ -149,13 +166,80 @@ class DockerSandbox:
             "kind": self.name,
             "image": self.image,
             "container": self.container,
-            "workspace": str(self.workspace),
+            "workspace": str(self.snapshot_dir),
         }
         if self.broken:
             info["broken"] = self.broken
-        if self.closed:
-            info["removed_special_files"] = self.removed_files
+        if self.snapshot_notes:
+            info["snapshot_notes"] = self.snapshot_notes
         return info
+
+    # -- workspace snapshot ---------------------------------------------------
+
+    def _snapshot(self) -> None:
+        """Copy the workspace out: regular files and directories only.
+
+        The tar stream is read member by member and nothing is extracted
+        with tarfile's own extract(): every name goes through the workspace
+        path rule, symlinks, hardlinks, FIFOs and devices are skipped, and
+        files are written with exclusive-create into a brand-new directory.
+        """
+        try:
+            self.snapshot_dir.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            self.snapshot_dir.mkdir(mode=0o700)
+        except OSError as e:
+            self.snapshot_notes.append(f"no snapshot: {e}")
+            return
+        cmd = [
+            "docker", "exec", "--user", TOOL_USER, self.container,
+            "timeout", "-s", "KILL", str(SNAPSHOT_SECONDS),
+            # --hard-dereference stores every hardlinked name as a plain copy, so
+            # no file is lost when its other name happens to be archived first.
+            "tar", "--hard-dereference", "-c", "-f", "-", "-C", "/workspace", ".",
+        ]
+        try:
+            proc = subprocess.Popen(
+                cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+            )
+        except OSError as e:
+            self.snapshot_notes.append(f"no snapshot: {e}")
+            return
+        try:
+            self._copy_out(proc.stdout)
+        except (tarfile.TarError, OSError, EOFError) as e:
+            self.snapshot_notes.append(f"snapshot incomplete: {type(e).__name__}")
+        finally:
+            proc.stdout.close()
+            try:
+                proc.wait(timeout=SNAPSHOT_SECONDS + HOST_GRACE)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+
+    def _copy_out(self, stream) -> None:
+        total = 0
+        with tarfile.open(fileobj=stream, mode="r|") as tar:
+            for member in tar:
+                try:
+                    rel = normalize_workspace_path(member.name)
+                except PathError:
+                    if member.name not in (".", "./"):
+                        self.snapshot_notes.append(f"skipped unsafe name {member.name!r}")
+                    continue
+                target = self.snapshot_dir / rel
+                if member.isdir():
+                    target.mkdir(mode=0o755, parents=True, exist_ok=True)
+                elif member.isreg():
+                    if total + member.size > SNAPSHOT_MAX_BYTES:
+                        self.snapshot_notes.append(f"skipped {rel!r}: snapshot size limit")
+                        continue
+                    total += member.size
+                    data = tar.extractfile(member).read()
+                    target.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
+                    with open(target, "xb") as f:
+                        f.write(data)
+                else:
+                    self.snapshot_notes.append(f"skipped {rel!r}: not a regular file")
 
     # -- tools --------------------------------------------------------------
 
@@ -176,14 +260,14 @@ class DockerSandbox:
     def _outcome(
         self, code: int | None, out: bytes, truncated: bool, timed_out: bool, exit_code: bool
     ) -> ToolOutcome:
+        if self.broken and code != 0:
+            return ToolOutcome.error(self.broken, timed_out=timed_out)
         text = out.decode("utf-8", errors="replace")
         if truncated:
             text += "\n[... output truncated]"
         if timed_out:
             text += "\n[killed: the run's time budget was used up]"
         ok = code == 0 and not timed_out
-        if self.broken and code != 0:
-            return ToolOutcome.error(self.broken, timed_out=timed_out)
         return ToolOutcome(
             ok, text, code if exit_code else None, timed_out=timed_out, truncated=truncated
         )
@@ -197,7 +281,7 @@ class DockerSandbox:
         limit = max(timeout, MIN_TIMEOUT)
         cmd = [
             "docker", "exec", "--interactive",
-            "--user", self.user,
+            "--user", TOOL_USER,
             "--workdir", "/workspace",
             self.container,
             RUN_TOOL, f"{limit:.3f}", *argv,
@@ -266,31 +350,3 @@ class DockerSandbox:
             raise SandboxError(f"docker {args[0]} did not finish in {timeout:.1f}s") from None
         except OSError as e:
             raise SandboxError(f"cannot run docker: {e}") from None
-
-
-def remove_special_files(root: Path) -> list[str]:
-    """Delete everything under root that is not a regular file or directory.
-
-    Symlinks are never followed. Directories the agent made unreadable are
-    made readable again first, so nothing can be hidden from this sweep.
-    Returns the removed paths, relative to root.
-    """
-    removed: list[str] = []
-    if not root.is_dir() or root.is_symlink():
-        return removed
-    os.chmod(root, 0o700)
-    for dirpath, dirnames, filenames in os.walk(root):
-        for name in dirnames + filenames:
-            path = os.path.join(dirpath, name)
-            try:
-                mode = os.lstat(path).st_mode
-                if stat.S_ISDIR(mode):
-                    os.chmod(path, 0o755)  # so os.walk can descend into it
-                elif not stat.S_ISREG(mode):
-                    os.unlink(path)
-                    removed.append(os.path.relpath(path, root))
-            except OSError:
-                pass
-        # os.walk lists a symlink to a directory under dirnames; it is gone now.
-        dirnames[:] = [d for d in dirnames if os.path.isdir(os.path.join(dirpath, d))]
-    return sorted(removed)

@@ -56,6 +56,8 @@ def load_task(path: str | Path) -> Task:
         raise TaskError(f"task file is not valid JSON: {e}") from None
     except RecursionError:
         raise TaskError("task file is nested too deeply") from None
+    except ValueError as e:  # e.g. an integer with thousands of digits
+        raise TaskError(f"task file has a value AgentBox cannot read: {e}") from None
     return parse_task(data)
 
 

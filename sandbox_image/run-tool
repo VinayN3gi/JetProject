@@ -11,7 +11,7 @@
 #   the output pipe open and hang the call.
 secs="$1"
 shift
-timeout -k 1 "$secs" "$@" 2>&1
+timeout -k 0.5 "$secs" "$@" 2>&1
 status=$?
 kill -9 -1 2>/dev/null
 exit "$status"
