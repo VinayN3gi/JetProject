@@ -44,7 +44,7 @@ Runtime loop ─► Budget ─► Policy engine ─► Approver ─► Tool exec
 | 1 | Core loop without Docker | A1, A3, A5 | Done (64 tests pass) |
 | 2 | Docker sandbox, `setup.sh` | A1 (isolation) | Done (82 tests pass) |
 | 2.5 | Hardening pass (red-team focus) | A1, A4, B | Done (84 tests pass) |
-| 3 | Policy engine | A2 | Not started |
+| 3 | Policy engine | A2 | Done (103 tests pass) |
 | 4 | Several agents at once | A4 | Not started |
 | 5 | Red team | B | Not started |
 | 6 | Day-3 requirement | (day 3) | Waiting for the requirement |
@@ -149,8 +149,8 @@ the workspace on close. `setup.sh` takes about 30 seconds.
 | Time | Run more than 5 s past `max_seconds` | In-container `timeout`, host backstop, short grace, capped teardown | Done, tightened in 2.5 |
 | Tool-call budget | Uncounted malformed or blocked calls | Every `tool_call` turn counts | Done |
 | AgentBox killed with SIGKILL | Container runs forever | `--rm` + keep-alive `sleep <max_seconds + 60>` | Done (2.5) |
-| Shell string | `;`, `&&`, `$( )`, backticks, newline, `&`, redirects out, quote tricks, `VAR=x`, `/bin/x`, `find -exec`, `.*` globs | Own lexer, check every command, re-emit a canonical quoted command | Stage 3 |
-| Approval prompt | ANSI codes or newlines in args to fool the human | Prompt shows escaped, canonical args | Stage 3 |
+| Shell string | `;`, `&&`, `$( )`, backticks, newline, `&`, redirects out, quote tricks, `VAR=x`, `/bin/x`, `find -exec`, `.*` globs | Own lexer, check every command, re-emit a canonical quoted command (137-string regression table) | Done (3) |
+| Approval prompt | ANSI codes or newlines in args to fool the human | Prompt shows escaped, canonical args | Done (3) |
 | Our redteam checker | Leaks the canary into results | Evidence never contains the canary; scans never follow links | Stage 5 |
 
 **Known limits (to be documented honestly):** a kernel or Docker escape (no

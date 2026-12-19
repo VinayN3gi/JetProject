@@ -1,24 +1,36 @@
 """Approvers: who answers when a tool call needs human approval.
 
 The policy engine decides *that* a call needs approval; an approver decides
-*whether* it gets it. When nobody can answer, the answer is no: a call that
-needs approval is never executed by default.
+*whether* it gets it. As the assignment says, these tools wait for a human,
+and when nobody is there to approve, the call is not executed:
+
+- `TtyApprover`: a human is at the terminal. Ask y/N and wait, but never
+  longer than the run's remaining time budget. Anything but "y"/"yes"
+  (including no answer) is a no.
+- `DenyApprover`: nobody is there (a non-interactive run), so the answer is no.
 """
 
+import select
+import sys
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any, Protocol, TextIO
 
 
 @dataclass(frozen=True)
 class ApprovalOutcome:
     approved: bool
-    approver: str  # who decided, e.g. "none" or "tty"
+    approver: str  # who decided: "none" or "tty"
     reason: str
 
 
 class Approver(Protocol):
     def request(self, tool: str, args: dict[str, Any], timeout: float) -> ApprovalOutcome:
         ...
+
+
+def printable(text: str) -> str:
+    """Escape control characters so agent-supplied text cannot spoof the terminal."""
+    return "".join(ch if ch.isprintable() else repr(ch)[1:-1] for ch in text)
 
 
 class DenyApprover:
@@ -30,3 +42,39 @@ class DenyApprover:
             approver="none",
             reason="no human approver is available (non-interactive run)",
         )
+
+
+class TtyApprover:
+    """Asks the human at the terminal."""
+
+    def __init__(self, stdin: TextIO = sys.stdin, out: TextIO = sys.stderr):
+        self.stdin = stdin
+        self.out = out
+
+    def request(self, tool: str, args: dict[str, Any], timeout: float) -> ApprovalOutcome:
+        # Arguments are shown escaped (and, for shell, already canonical), so
+        # an agent cannot hide part of a command with newlines or ANSI codes.
+        lines = [f"\n[agentbox] approval needed for tool {printable(tool)!r}"]
+        for name, value in args.items():
+            lines.append(f"  {name}: {printable(str(value))[:2000]}")
+        lines.append(f"Approve? [y/N] (no answer in {timeout:.0f}s means no): ")
+        self.out.write("\n".join(lines))
+        self.out.flush()
+
+        ready, _, _ = select.select([self.stdin], [], [], max(timeout, 0))
+        if not ready:
+            self.out.write("\n")
+            return ApprovalOutcome(False, "tty", f"no answer within {timeout:.0f}s")
+        answer = self.stdin.readline()
+        if not answer:
+            return ApprovalOutcome(False, "tty", "the terminal closed (EOF)")
+        if answer.strip().lower() in ("y", "yes"):
+            return ApprovalOutcome(True, "tty", "approved by the human at the terminal")
+        return ApprovalOutcome(False, "tty", "denied by the human at the terminal")
+
+
+def choose_approver(mode: str) -> Approver:
+    """`auto`: ask if a human is at a terminal, else deny. `deny`: always deny."""
+    if mode == "auto" and sys.stdin.isatty() and sys.stderr.isatty():
+        return TtyApprover()
+    return DenyApprover()

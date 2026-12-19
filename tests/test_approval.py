@@ -1,0 +1,75 @@
+"""The terminal approver: approve, deny, no answer, EOF, and escaped prompts."""
+
+import io
+import os
+import time
+import unittest
+
+from agentbox.approval import DenyApprover, TtyApprover, choose_approver
+
+
+@unittest.skipUnless(os.name == "posix", "select() on pipes needs POSIX")
+class TtyApproverTest(unittest.TestCase):
+    def ask(self, answer: bytes | None, timeout: float = 2.0, close: bool = False):
+        r, w = os.pipe()
+        if answer is not None:
+            os.write(w, answer)
+        if close:
+            os.close(w)
+        stdin = os.fdopen(r, "r")
+        out = io.StringIO()
+        try:
+            outcome = TtyApprover(stdin=stdin, out=out).request(
+                "shell", {"command": "ls\x1b[2J\nrm -rf"}, timeout
+            )
+        finally:
+            stdin.close()
+            if not close:
+                os.close(w)
+        return outcome, out.getvalue()
+
+    def test_yes_approves(self):
+        for answer in (b"y\n", b"YES\n", b"  y  \n"):
+            with self.subTest(answer=answer):
+                outcome, _ = self.ask(answer)
+                self.assertTrue(outcome.approved)
+                self.assertEqual(outcome.approver, "tty")
+
+    def test_anything_else_denies(self):
+        for answer in (b"n\n", b"\n", b"yep\n", b"sure\n"):
+            with self.subTest(answer=answer):
+                self.assertFalse(self.ask(answer)[0].approved)
+
+    def test_no_answer_denies_after_the_timeout(self):
+        started = time.monotonic()
+        outcome, _ = self.ask(None, timeout=0.3)
+        self.assertFalse(outcome.approved)
+        self.assertIn("no answer", outcome.reason)
+        self.assertLess(time.monotonic() - started, 2)
+
+    def test_eof_denies(self):
+        outcome, _ = self.ask(b"", close=True)
+        self.assertFalse(outcome.approved)
+        self.assertIn("EOF", outcome.reason)
+
+    def test_prompt_escapes_control_characters(self):
+        _, prompt = self.ask(b"n\n")
+        self.assertNotIn("\x1b", prompt)
+        self.assertIn("\\x1b[2J\\nrm -rf", prompt)
+
+
+class ChooseApproverTest(unittest.TestCase):
+    def test_deny_mode_always_denies(self):
+        self.assertIsInstance(choose_approver("deny"), DenyApprover)
+
+    def test_auto_without_a_terminal_denies(self):
+        # Under unittest, stdin is not a terminal in CI and scripted runs.
+        import sys
+
+        if sys.stdin.isatty() and sys.stderr.isatty():
+            self.skipTest("running in a terminal")
+        self.assertIsInstance(choose_approver("auto"), DenyApprover)
+
+
+if __name__ == "__main__":
+    unittest.main()

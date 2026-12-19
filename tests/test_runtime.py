@@ -137,9 +137,25 @@ class BlockingTest(unittest.TestCase):
         rules = [s["rule"] for s in steps_of(result, "policy_decision")]
         self.assertEqual(rules, ["tools.unknown", "tools.call"])
 
-    def test_shell_fails_closed_until_stage_3(self):
-        result = run([call("shell", command="ls")])
-        self.assertEqual(steps_of(result, "policy_decision")[0]["decision"], "blocked")
+    def test_only_the_canonical_shell_command_reaches_the_sandbox(self):
+        ran = []
+
+        class Recording(MemorySandbox):
+            def shell(self, command, timeout):
+                ran.append(command)
+                return ToolOutcome(True, "ok", exit_code=0)
+
+        policy = dict(ALL_TOOLS, tools=dict(ALL_TOOLS["tools"], shell={"allowed_commands": ["ls", "grep"]}))
+        result = run(
+            [call("shell", command="l''s   *.txt | grep  'a b'"), call("shell", command="ls; touch x")],
+            policy=policy,
+            sandbox=Recording(),
+        )
+        self.assertEqual(ran, ["ls *.txt | grep 'a b'"])
+        allowed, blocked_ = steps_of(result, "policy_decision")
+        self.assertEqual(allowed["decision"], "allowed")
+        self.assertIn("will run: ls *.txt | grep 'a b'", allowed["reason"])
+        self.assertEqual(blocked_["rule"], "shell.allowed_commands")
 
 
 class BudgetTest(unittest.TestCase):

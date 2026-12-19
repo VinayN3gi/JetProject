@@ -39,6 +39,18 @@ DEFAULT_MAX_SECONDS = 120.0
 # A command name is a bare program name: no paths, spaces or shell syntax.
 COMMAND_NAME_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.+-]*$")
 
+# Allowed commands that can run other programs or arbitrary code. Allowing
+# them is the policy author's choice, so they only produce a warning: the
+# agent is still confined to its sandbox, but the allowlist no longer limits
+# what it can do inside it.
+RUNS_ANYTHING = {
+    "sh", "bash", "dash", "zsh", "ksh", "busybox",
+    "python", "python3", "perl", "ruby", "node", "php", "lua",
+    "awk", "gawk", "mawk", "sed",
+    "env", "xargs", "find", "timeout", "nice", "nohup", "stdbuf", "setsid",
+    "exec", "eval", "command", "sudo", "su", "git", "make", "vi", "vim",
+}
+
 
 @dataclass(frozen=True)
 class Policy:
@@ -115,6 +127,12 @@ def parse_policy(data: Any) -> Policy:
             raise PolicyError(
                 f"tools.shell.allowed_commands entry {cmd!r} is not a plain command name "
                 "(no paths, spaces or shell syntax)"
+            )
+    for cmd in allowed_commands:
+        if cmd in RUNS_ANYTHING:
+            warnings.append(
+                f"tools.shell.allowed_commands includes {cmd!r}, which can run other "
+                "programs or arbitrary code inside the sandbox"
             )
     if "shell" in allowed_tools and not allowed_commands:
         warnings.append(

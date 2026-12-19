@@ -20,6 +20,7 @@ from agentbox.errors import PathError
 from agentbox.model import ToolCallTurn
 from agentbox.paths import normalize_workspace_path
 from agentbox.policy import Policy
+from agentbox.shellparse import ShellError, check_shell_command
 from agentbox.tools import TOOLS, ToolSpec
 
 
@@ -184,12 +185,16 @@ class PolicyEngine:
     def check_shell_command(self, call: PreparedCall, ctx: CallContext) -> Decision | None:
         if call.name != "shell":
             return None
-        # Stage 1 placeholder: the shell command parser arrives in Stage 3.
-        # Until then every command is blocked (fail closed), never allowed.
-        return blocked(
-            "shell.allowed_commands",
-            "shell commands cannot be checked yet, so they are all blocked",
-        )
+        try:
+            checked = check_shell_command(call.args["command"], self.policy.allowed_commands)
+        except ShellError as e:
+            return blocked(e.rule, e.reason)
+        # From here on the call carries the canonical command: it is what runs.
+        call.args["command"] = checked.canonical
+        names = ", ".join(sorted(set(checked.commands)))
+        call.notes.append(f"{names} in tools.shell.allowed_commands")
+        call.notes.append(f"will run: {checked.canonical}")
+        return None
 
     # -- approval -----------------------------------------------------------
 

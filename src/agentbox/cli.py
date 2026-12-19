@@ -16,6 +16,7 @@ import sys
 import traceback
 
 from agentbox import __version__
+from agentbox.approval import choose_approver, printable
 from agentbox.errors import PolicyError, RunStopped, SandboxError, TaskError
 from agentbox.policy import load_policy
 from agentbox.runtime import RunResult, Runner, failed_run, new_run_id
@@ -46,11 +47,6 @@ class StopOnSignal:
             return
         self.disarmed = True
         raise RunStopped(f"stopped by signal {signal.Signals(signum).name}")
-
-
-def printable(text: str) -> str:
-    """Escape control characters so text is safe to print to a terminal."""
-    return "".join(ch if ch.isprintable() else repr(ch)[1:-1] for ch in text)
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -100,7 +96,8 @@ def _load_and_run(args: argparse.Namespace, run_id: str) -> RunResult:
         sandbox = make_sandbox(args.sandbox, run_id)
     except SandboxError as e:
         return failed_run(run_id, "error", f"sandbox unavailable: {e}")
-    return Runner(task, policy, sandbox, run_id=run_id).run()
+    approver = choose_approver(args.approval)
+    return Runner(task, policy, sandbox, run_id=run_id, approver=approver).run()
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -120,6 +117,13 @@ def build_parser() -> argparse.ArgumentParser:
         choices=SANDBOX_KINDS,
         default="docker",
         help="where tools run: docker (default, isolated) or memory (dry run, no shell)",
+    )
+    run.add_argument(
+        "--approval",
+        choices=("auto", "deny"),
+        default="auto",
+        help="tools in require_approval: auto (ask if a human is at the terminal, "
+        "otherwise do not run them) or deny (never run them)",
     )
     run.set_defaults(func=cmd_run)
     return parser

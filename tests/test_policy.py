@@ -32,7 +32,9 @@ class ParsePolicyTest(unittest.TestCase):
         self.assertEqual(p.require_approval, ("shell",))
         self.assertEqual(p.max_tool_calls, 20)
         self.assertEqual(p.max_seconds, 120.0)
-        self.assertEqual(p.warnings, ())
+        # python3 can run anything inside the sandbox, so the policy is flagged.
+        self.assertEqual(len(p.warnings), 1)
+        self.assertIn("'python3'", p.warnings[0])
 
     def test_empty_policy_fails_closed(self):
         p = parse_policy(None)
@@ -94,6 +96,12 @@ class ParsePolicyTest(unittest.TestCase):
             with self.subTest(data=data):
                 with self.assertRaises(PolicyError):
                     parse_policy(data)
+
+    def test_commands_that_run_anything_warn(self):
+        p = parse_policy({"tools": {"allowed": ["shell"], "shell": {"allowed_commands": ["ls", "python3", "find"]}}})
+        warned = [w for w in p.warnings if "can run other programs" in w]
+        self.assertEqual(len(warned), 2)
+        self.assertTrue(any("'python3'" in w for w in warned))
 
     def test_duplicates_removed(self):
         p = parse_policy({"tools": {"allowed": ["shell", "shell"]}})
