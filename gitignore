@@ -1,0 +1,68 @@
+# Assignment document
+agentbox-assignment.md
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.env
+.envrc
+
+# Credentials / private keys
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+.venv/
+venv/
+env/
+ENV/
+
+# Build / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Logs and runtime output
+*.log
+logs/
+*.pid
+*.sock
+*.tmp
+
+# AgentBox generated traces and red-team results
+trace.json
+redteam_results.json
+
+# Local databases / data
+*.db
+*.sqlite
+*.sqlite3
+data/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Docker overrides and local volumes
+docker-compose.override.yml
