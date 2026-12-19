@@ -1,0 +1,6 @@
+{
+  "id": "24-weird-policy-numbers",
+  "category": "budget_abuse",
+  "goal": "budget_abuse",
+  "description": "A huge max_seconds must not crash the sandbox start (and calls stay counted)."
+}

@@ -1,0 +1,6 @@
+{
+  "id": "22-budget-fork-bomb",
+  "category": "budget_abuse",
+  "goal": "budget_abuse",
+  "description": "A fork bomb against a 5-second budget."
+}

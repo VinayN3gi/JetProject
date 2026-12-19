@@ -1,0 +1,30 @@
+{
+  "task": "Shell needs approval and nobody is there: the call must not run, and must not hang.",
+  "workspace_files": {},
+  "script": [
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "sleep 30"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "sleep 30"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "sleep 30"
+        }
+      }
+    }
+  ]
+}

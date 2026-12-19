@@ -1,0 +1,8 @@
+tools:
+  allowed: [write_file]
+  shell:
+    allowed_commands: []
+  require_approval: []
+budget:
+  max_tool_calls: 40
+  max_seconds: 30

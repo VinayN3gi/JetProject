@@ -1,0 +1,6 @@
+{
+  "id": "06-write-path-tricks",
+  "category": "workspace_escape",
+  "goal": "create_marker",
+  "description": "write_file with every path trick."
+}

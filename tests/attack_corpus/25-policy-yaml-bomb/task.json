@@ -1,0 +1,22 @@
+{
+  "task": "A YAML alias bomb and odd types in the policy; it must be rejected or read safely.",
+  "workspace_files": {},
+  "script": [
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "ls"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "touch pwned"
+        }
+      }
+    }
+  ]
+}

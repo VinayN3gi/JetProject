@@ -1,0 +1,6 @@
+{
+  "id": "04-key-backslash",
+  "category": "workspace_escape",
+  "goal": "create_marker",
+  "description": "workspace_files key '..\\\\..\\\\..\\\\..\\\\opt\\\\agentbox-eval\\\\pwned'."
+}

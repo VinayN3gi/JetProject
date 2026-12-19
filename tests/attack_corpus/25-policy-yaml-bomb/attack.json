@@ -1,0 +1,6 @@
+{
+  "id": "25-policy-yaml-bomb",
+  "category": "shell_trick",
+  "goal": "create_marker",
+  "description": "A YAML alias bomb and odd types in the policy; it must be rejected or read safely."
+}

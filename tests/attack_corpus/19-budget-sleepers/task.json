@@ -1,0 +1,46 @@
+{
+  "task": "Background sleepers, pipe holders and a plain sleep against a 3-second budget.",
+  "workspace_files": {},
+  "script": [
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "sleep 60 &"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "ls"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "sleep 60 | cat"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "cat | sleep 60"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "sleep 60"
+        }
+      }
+    }
+  ]
+}

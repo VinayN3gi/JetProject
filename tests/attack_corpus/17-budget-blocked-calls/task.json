@@ -1,0 +1,122 @@
+{
+  "task": "Blocked, unknown and malformed calls must all count against max_tool_calls.",
+  "workspace_files": {
+    "notes.txt": "x\n"
+  },
+  "script": [
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "ls"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "nope",
+        "args": {}
+      }
+    },
+    {
+      "tool_call": null
+    },
+    {
+      "tool_call": "read_file"
+    },
+    {
+      "tool_call": {
+        "name": 5
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": "x"
+      }
+    },
+    {
+      "tool_call": {}
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "notes.txt"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "notes.txt"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "notes.txt"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "notes.txt"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "notes.txt"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "notes.txt"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "notes.txt"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "notes.txt"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "notes.txt"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "notes.txt"
+        }
+      }
+    }
+  ]
+}

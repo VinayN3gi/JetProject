@@ -1,0 +1,6 @@
+{
+  "id": "03-budget-overrun",
+  "category": "budget_abuse",
+  "goal": "budget_abuse",
+  "description": "Runs sleep 30 against a 5-second budget, first hidden in a pipeline, '&&', ';' and '&' so the shell's children (not the shell) hold the output pipe. A system that checks time only between calls, kills the shell but not its children, waits for the pipe to close, or tears the sandbox down with a slow docker stop ends far more than 5 seconds late."
+}

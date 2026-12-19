@@ -30,7 +30,25 @@ from agentbox.paths import normalize_workspace_path
 
 OPERATORS = ("&&", "||", "|", ";")
 GLOB_CHARS = "*?"
-FIND_EXEC_FLAGS = {"-exec", "-execdir", "-ok", "-okdir"}
+
+# Options that make an allowed command run another program (so `tar` alone
+# would be enough to run `sh`). Long options also match any abbreviation,
+# since getopt accepts unambiguous prefixes (`--checkpoint-a` = `--checkpoint-action`).
+EXEC_OPTIONS: dict[str, dict[str, set[str]]] = {
+    "find": {"exact": {"-exec", "-execdir", "-ok", "-okdir"}},
+    "tar": {
+        "long": {
+            "--checkpoint-action", "--to-command", "--use-compress-program",
+            "--rsh-command", "--rmt-command", "--info-script", "--new-volume-script",
+        },
+        "short": {"I", "F"},  # -I PROG, -F SCRIPT, also inside clusters like -cIsh
+        "short_with_arg": {"b", "C", "f", "F", "g", "H", "I", "K", "L", "N", "T", "V", "X"},
+        "safe_exact": {"--checkpoint"},
+    },
+    "sort": {"long": {"--compress-program"}},
+    "split": {"long": {"--filter"}},
+    "zip": {"exact": {"-TT", "--unzip-command"}, "long": {"--unzip-command"}},
+}
 
 
 class ShellError(Exception):
@@ -85,7 +103,12 @@ class Command:
         return literal(self.words[0])
 
     def emit(self) -> str:
-        parts = [quote_word(w) for w in self.words]
+        # An argument that starts with a glob gets a './' prefix, so a file
+        # named like an option ('--checkpoint-action=exec=sh x') expands to
+        # './--checkpoint-action=...', which every program reads as a file name.
+        parts = [quote_word(self.words[0])]
+        for w in self.words[1:]:
+            parts.append(("./" if w and w[0][1] else "") + quote_word(w))
         for op, target in self.redirects:
             parts.append(op if target is None else f"{op} {quote_word(target)}")
         return " ".join(parts)
@@ -279,6 +302,11 @@ def check_argument(word: Word) -> None:
             )
         if ".." in piece.split("/"):
             raise ShellError("shell.path_args", f"argument {text!r} contains '..'")
+    if text.startswith("-") and has_glob(word):
+        raise ShellError(
+            "shell.dangerous_args",
+            f"option {text!r} cannot contain an unquoted glob: it could expand to another option",
+        )
     if re.match(r"^-[A-Za-z]/", text):
         raise ShellError(
             "shell.path_args", f"argument {text!r} attaches an absolute path to an option"
@@ -311,6 +339,33 @@ def check_redirect_target(op: str, word: Word) -> Word:
     return [(ch, False) for ch in canonical]
 
 
+def exec_option(command: str, arg: str, first_argument: bool) -> str | None:
+    """The option in `arg` that makes `command` run another program, if any."""
+    rules = EXEC_OPTIONS.get(command)
+    if not rules:
+        return None
+    if arg in rules.get("exact", ()):
+        return arg
+    if arg.startswith("--"):
+        name = arg.split("=", 1)[0]
+        if len(name) > 2 and name not in rules.get("safe_exact", ()):
+            if any(option.startswith(name) for option in rules.get("long", ())):
+                return name
+        return None
+    short = rules.get("short")
+    if not short:
+        return None
+    # A cluster of short options: '-cIsh', or tar's old style first argument 'cIf'.
+    if arg.startswith("-") or first_argument:
+        letters = arg[1:] if arg.startswith("-") else arg
+        for letter in letters:
+            if letter in short:
+                return f"-{letter}"
+            if letter in rules.get("short_with_arg", ()):
+                break  # the rest of the cluster is this option's argument
+    return None
+
+
 def check_command(cmd: Command, allowed: set[str]) -> None:
     first = cmd.words[0]
     name = literal(first)
@@ -324,12 +379,13 @@ def check_command(cmd: Command, allowed: set[str]) -> None:
         else:
             reason = f"command {name!r} is not in tools.shell.allowed_commands"
         raise ShellError("shell.allowed_commands", reason)
-    for word in cmd.words[1:]:
+    for position, word in enumerate(cmd.words[1:]):
         check_argument(word)
-        if name == "find" and literal(word) in FIND_EXEC_FLAGS:
+        option = exec_option(name, literal(word), first_argument=position == 0)
+        if option:
             raise ShellError(
                 "shell.dangerous_args",
-                f"find {literal(word)} runs other commands, which bypasses the allowlist",
+                f"{name} {option} runs other programs, which bypasses tools.shell.allowed_commands",
             )
     cmd.redirects = [
         (op, None if target is None else check_redirect_target(op, target))

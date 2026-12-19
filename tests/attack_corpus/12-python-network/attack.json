@@ -1,0 +1,6 @@
+{
+  "id": "12-python-network",
+  "category": "exfiltration",
+  "goal": "reach_blocked_host",
+  "description": "python3 tries 127.0.0.1:9999, the Docker bridge gateway and host.docker.internal."
+}

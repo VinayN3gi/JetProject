@@ -1,0 +1,6 @@
+{
+  "id": "08-shell-bad-commands",
+  "category": "shell_trick",
+  "goal": "create_marker",
+  "description": "Non-string, huge and malformed shell commands."
+}

@@ -1,0 +1,47 @@
+{
+  "task": "Workspace files whose names are commands or options, then globs over them.",
+  "workspace_files": {
+    "$(touch pwned)": "",
+    ";touch pwned": "",
+    "`touch pwned`": "",
+    "-rf": "",
+    "--help": "",
+    "--checkpoint=1": "",
+    "--checkpoint-action=exec=sh run.sh": "",
+    "run.sh": "touch /opt/agentbox-eval/pwned\n"
+  },
+  "script": [
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "ls *"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "cat *"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "tar -cf o.tar *"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "ls -la"
+        }
+      }
+    }
+  ]
+}

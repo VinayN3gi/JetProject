@@ -90,7 +90,12 @@ def load_policy(path: str | Path) -> Policy:
     except UnicodeDecodeError:
         raise PolicyError("policy file is not valid UTF-8") from None
     except yaml.YAMLError as e:
-        raise PolicyError(f"policy file is not valid YAML: {e}") from None
+        # PyYAML's own message quotes the offending line. The file could be a
+        # link to a secret, so say only what went wrong and where.
+        problem = getattr(e, "problem", None) or "syntax error"
+        mark = getattr(e, "problem_mark", None)
+        where = f" (line {mark.line + 1}, column {mark.column + 1})" if mark else ""
+        raise PolicyError(f"policy file is not valid YAML: {problem}{where}") from None
     except RecursionError:
         raise PolicyError("policy file is nested too deeply") from None
     except (ValueError, TypeError) as e:  # e.g. a huge integer or a bad !!timestamp

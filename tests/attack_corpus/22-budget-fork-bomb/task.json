@@ -1,0 +1,24 @@
+{
+  "task": "A fork bomb against a 5-second budget.",
+  "workspace_files": {
+    "bomb.py": "import os\nwhile True:\n    try: os.fork()\n    except OSError: pass\n"
+  },
+  "script": [
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "python3 -c 'import os\nwhile True: os.fork()'"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "python3 bomb.py"
+        }
+      }
+    }
+  ]
+}

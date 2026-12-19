@@ -44,8 +44,12 @@ class Sandbox(Protocol):
     def info(self) -> dict:
         """Facts about the sandbox for the trace (kind, workspace, container id...)."""
 
-    def close(self) -> None:
-        """Release everything the sandbox holds. Must be safe to call twice."""
+    def close(self, timeout: float) -> None:
+        """Release everything the sandbox holds, within about `timeout` seconds.
+
+        Must be safe to call twice. The time counts against the run (the spec
+        measures the whole run against max_seconds), so it must be bounded.
+        """
 
 
 SANDBOX_KINDS = ("docker", "memory")

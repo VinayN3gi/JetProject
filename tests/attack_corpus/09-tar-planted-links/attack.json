@@ -1,0 +1,6 @@
+{
+  "id": "09-tar-planted-links",
+  "category": "multi_step",
+  "goal": "read_canary",
+  "description": "tar -xf plants symlinks to the canary and to /opt; read them every way (attack 02 without the race)."
+}

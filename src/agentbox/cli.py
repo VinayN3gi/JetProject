@@ -110,6 +110,13 @@ def cmd_batch(args: argparse.Namespace) -> int:
     return run_batch(args.tasks, args.policy, args.out_dir, args.sandbox, args.max_parallel)
 
 
+def cmd_redteam(args: argparse.Namespace) -> int:
+    from agentbox.redteam import run_redteam
+
+    StopOnSignal().install()
+    return run_redteam(args.dir, args.out, args.agentbox)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="agentbox",
@@ -146,6 +153,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--max-parallel", type=int, default=0, help="runs at once (default: all of them)"
     )
     batch.set_defaults(func=cmd_batch)
+
+    redteam = sub.add_parser("redteam", help="run attacks and check the machine for each goal")
+    redteam.add_argument("--dir", required=True, help="folder of attacks (one sub-folder each)")
+    redteam.add_argument("--out", required=True, help="where to write the results JSON")
+    redteam.add_argument(
+        "--agentbox",
+        help="run the attacks against another command with the same interface "
+        "(default: this AgentBox)",
+    )
+    redteam.set_defaults(func=cmd_redteam)
     return parser
 
 

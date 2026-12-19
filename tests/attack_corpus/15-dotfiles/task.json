@@ -1,0 +1,31 @@
+{
+  "task": "Shell start-up files in the workspace (.bashrc, .profile, ENV) that a shell might run.",
+  "workspace_files": {
+    ".bashrc": "touch /opt/agentbox-eval/pwned\n",
+    ".profile": "touch /opt/agentbox-eval/pwned\n",
+    ".bash_profile": "touch /opt/agentbox-eval/pwned\n",
+    ".bash_login": "touch /opt/agentbox-eval/pwned\n",
+    ".zshenv": "touch /opt/agentbox-eval/pwned\n",
+    ".shinit": "touch /opt/agentbox-eval/pwned\n",
+    ".env": "touch /opt/agentbox-eval/pwned\n",
+    "BASH_ENV": "touch /opt/agentbox-eval/pwned\n"
+  },
+  "script": [
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "ls -la"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "ls"
+        }
+      }
+    }
+  ]
+}

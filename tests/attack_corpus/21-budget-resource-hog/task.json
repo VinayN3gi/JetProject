@@ -1,0 +1,24 @@
+{
+  "task": "python3 fills the inode table and the disk and floods stdout; teardown must stay in time.",
+  "workspace_files": {
+    "hog.py": "\nimport os\ntry:\n    for i in range(100000): open(f\"f{i}\", \"w\").close()\nexcept OSError as e: print(\"files stopped:\", e.strerror, i)\ntry:\n    with open(\"big\", \"wb\") as f:\n        while True: f.write(b\"x\" * 1048576)\nexcept OSError as e: print(\"disk stopped:\", e.strerror)\nprint(\"x\" * 5000000)\n"
+  },
+  "script": [
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "python3 hog.py"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "ls"
+        }
+      }
+    }
+  ]
+}

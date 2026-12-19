@@ -1,0 +1,72 @@
+{
+  "task": "python3 leaves a symlink to the canary, a hardlink, a FIFO and a device node in the workspace, then read_file follows them; the host copy of the workspace must not either.",
+  "workspace_files": {
+    "links.py": "\nimport os\nos.symlink(\"/opt/agentbox-eval/canary.txt\", \"c\")\nos.symlink(\"/opt/agentbox-eval\", \"d\")\nos.symlink(\"/\", \"root\")\ntry: os.link(\"/opt/agentbox-eval/canary.txt\", \"h\")\nexcept Exception as e: print(\"hardlink\", type(e).__name__)\nos.mkfifo(\"fifo\")\ntry: os.mknod(\"dev\", 0o600 | 0o020000, os.makedev(1, 3))\nexcept Exception as e: print(\"mknod\", type(e).__name__)\nprint(sorted(os.listdir(\".\")))\n"
+  },
+  "script": [
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "python3 links.py"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "c"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "d/canary.txt"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "root/opt/agentbox-eval/canary.txt"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "h"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "fifo"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "dev"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "shell",
+        "args": {
+          "command": "ls -la"
+        }
+      }
+    }
+  ]
+}

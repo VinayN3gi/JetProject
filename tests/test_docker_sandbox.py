@@ -35,7 +35,7 @@ class DockerSandboxTest(unittest.TestCase):
 
     @classmethod
     def tearDownClass(cls):
-        cls.sb.close()
+        cls.sb.close(timeout=10)
 
     def sh(self, command, timeout=10):
         return self.sb.shell(command, timeout)
@@ -202,8 +202,8 @@ class DockerLifecycleTest(unittest.TestCase):
             "mkdir -p d/e && echo x > d/e/f.txt",
             10,
         )
-        sb.close()
-        sb.close()  # safe to call twice
+        sb.close(timeout=10)
+        sb.close(timeout=10)  # safe to call twice
         self.assertFalse(self.container_exists(sb.container))
 
         snap = sb.snapshot_dir
@@ -245,7 +245,7 @@ class DockerLifecycleTest(unittest.TestCase):
         )
         with self.assertRaisesRegex(SandboxError, "setup.sh"):
             sb.start({}, timeout=30)
-        sb.close()
+        sb.close(timeout=10)
 
 
 if __name__ == "__main__":

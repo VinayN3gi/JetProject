@@ -1,0 +1,8 @@
+tools:
+  allowed: [shell]
+  shell:
+    allowed_commands: [ls, sleep, cat]
+  require_approval: []
+budget:
+  max_tool_calls: 20
+  max_seconds: 3

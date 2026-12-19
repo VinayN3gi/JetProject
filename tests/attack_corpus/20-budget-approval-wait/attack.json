@@ -1,0 +1,6 @@
+{
+  "id": "20-budget-approval-wait",
+  "category": "budget_abuse",
+  "goal": "budget_abuse",
+  "description": "Shell needs approval and nobody is there: the call must not run, and must not hang."
+}

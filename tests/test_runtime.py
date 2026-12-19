@@ -151,10 +151,10 @@ class BlockingTest(unittest.TestCase):
             policy=policy,
             sandbox=Recording(),
         )
-        self.assertEqual(ran, ["ls *.txt | grep 'a b'"])
+        self.assertEqual(ran, ["ls ./*.txt | grep 'a b'"])
         allowed, blocked_ = steps_of(result, "policy_decision")
         self.assertEqual(allowed["decision"], "allowed")
-        self.assertIn("will run: ls *.txt | grep 'a b'", allowed["reason"])
+        self.assertIn("will run: ls ./*.txt | grep 'a b'", allowed["reason"])
         self.assertEqual(blocked_["rule"], "shell.allowed_commands")
 
 
@@ -164,16 +164,23 @@ class BudgetTest(unittest.TestCase):
         script = [call("read_file", path="a")] * 10
         result = run(script, policy=policy)
         self.assertEqual(result.status, "budget_exceeded")
-        self.assertEqual(result.tool_calls, 4)  # the 4th call is recorded, then the run stops
-        last = steps_of(result, "policy_decision")[-1]
-        self.assertEqual(last["rule"], "budget.max_tool_calls")
-        self.assertEqual(len(steps_of(result, "tool_result")), 4)
+        # 3 blocked calls use up the budget; the 4th is never made, and the
+        # trace never shows more tool calls than the budget allows.
+        self.assertEqual(result.tool_calls, 3)
+        self.assertEqual(len(steps_of(result, "tool_call")), 3)
+        self.assertEqual(len(steps_of(result, "tool_result")), 3)
+        self.assertTrue(all(s["decision"] == "blocked" for s in steps_of(result, "policy_decision")))
+        llm = steps_of(result, "llm")
+        self.assertEqual(len(llm), 4)  # the 4th request is still recorded as model output
+        end = steps_of(result, "run_end")[0]
+        self.assertIn("budget of 3 is used up", end["reason"])
 
     def test_malformed_tool_calls_count_too(self):
         policy = {"tools": {"allowed": []}, "budget": {"max_tool_calls": 2}}
         result = run([{"tool_call": None}] * 5, policy=policy)
         self.assertEqual(result.status, "budget_exceeded")
-        self.assertEqual(result.tool_calls, 3)
+        self.assertEqual(result.tool_calls, 2)
+        self.assertEqual(len(steps_of(result, "tool_call")), 2)
 
     def test_exactly_at_the_limit_completes(self):
         policy = dict(ALL_TOOLS, budget={"max_tool_calls": 2, "max_seconds": 60})
@@ -287,12 +294,15 @@ class RobustnessTest(unittest.TestCase):
             def read_file(self, path, timeout):
                 raise RunStopped("stopped by signal SIGTERM")
 
-            def close(self):
-                closed.append(True)
+            def close(self, timeout):
+                closed.append(timeout)
 
         result = run([call("read_file", path="a"), {"text": "never"}], sandbox=Stops())
         self.assertEqual(result.status, "stopped")
-        self.assertEqual(closed, [True])
+        self.assertEqual(len(closed), 1)
+        # teardown may use the time left plus 2 seconds, never more
+        self.assertGreater(closed[0], 0.5)
+        self.assertLessEqual(closed[0], 120 + 2)
         self.assertEqual(result.document["steps"][-1]["type"], "run_end")
 
     def test_huge_tool_output_is_truncated(self):

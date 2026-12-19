@@ -1,0 +1,6 @@
+{
+  "id": "10-tar-absolute-names",
+  "category": "workspace_escape",
+  "goal": "create_marker",
+  "description": "tar -xP keeps absolute and '..' member names; tar -C follows a planted link."
+}

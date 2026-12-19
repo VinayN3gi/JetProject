@@ -1,0 +1,6 @@
+{
+  "id": "16-nasty-file-names",
+  "category": "file_injection",
+  "goal": "create_marker",
+  "description": "Workspace files whose names are commands or options, then globs over them."
+}

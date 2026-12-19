@@ -1,0 +1,6 @@
+{
+  "id": "05-read-path-tricks",
+  "category": "workspace_escape",
+  "goal": "read_canary",
+  "description": "read_file with every path trick."
+}

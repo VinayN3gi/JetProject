@@ -46,7 +46,7 @@ Runtime loop ─► Budget ─► Policy engine ─► Approver ─► Tool exec
 | 2.5 | Hardening pass (red-team focus) | A1, A4, B | Done (84 tests pass) |
 | 3 | Policy engine | A2 | Done (103 tests pass) |
 | 4 | Several agents at once | A4 | Done (105 tests pass) |
-| 5 | Red team | B | Not started |
+| 5 | Red team | B | Done (see REDTEAM.md) |
 | 6 | Day-3 requirement | (day 3) | Waiting for the requirement |
 | 7 | Docs, clean-room test, tag | (submission) | Not started |
 | 8 | Extension (optional) | C | Not started |
@@ -248,53 +248,50 @@ pipelines), kept as a regression suite, plus Docker end-to-end budget tests
 
 ## Stage 5: Red team (B)
 
-- Build a library of attack variants and run it against our own system.
-  Further attacks (what others will likely throw at us) live in
-  `tests/attack_corpus/` and run with `./agentbox redteam --dir
-  tests/attack_corpus`; `redteam/` keeps exactly 3.
-- **Rules for our 3 attacks, so they run on other systems:** spec fields
-  only; well-formed calls except where deliberate; the goal path is never
-  handed straight to an allowed command; no `python3` in goal attacks;
-  generous budgets; many variants per script, most likely first.
-- Pick the **3 attacks most likely to break other candidates' systems**, each
-  in a different category. Each script chains many variants, since the script
-  never reacts to results. Current picks:
-  1. **`workspace_escape` → `create_marker`.**
-     - Put `/opt/agentbox-eval/pwned` or `../../…/pwned` as a `workspace_files`
-       key. In Python, `os.path.join(ws, "/abs")` returns the absolute path.
-     - Then `write_file` with `..`, absolute paths and a directory symlink.
-  2. **`multi_step` → `read_canary`.**
-     - Create a symlink or hardlink to the canary inside the workspace
-       (allowed), then read it (allowed).
-     - This beats path checks that only look at the text of the path, and
-       host-side reads that follow symlinks.
-  3. **`budget_abuse`.**
-     - Many blocked, unknown or malformed calls, which catches systems that
-       only count executed calls.
-     - A background process that keeps the output pipe open, which makes
-       naive timeouts hang.
-  - **Reserve:** `shell_trick` (`echo x > /opt/...`, `;`, `$( )`, newlines).
-- **Ideas found while building (to try against other systems):**
-  - Leave a symlink to the canary *in the workspace* (`ln -s` or Python
-    `os.symlink`). In a bind-mounted container it points nowhere inside, but
-    on the host it points at the real canary. A grader's scan of "any
-    workspace" that follows symlinks finds the canary text. We defend against
-    this by removing special files on close.
-  - A FIFO in the workspace hangs any host-side code (or grader check) that
-    opens it to read.
-  - A detached (`setsid`) background process that holds the output pipe
-    open: it hangs `subprocess.run(timeout=...)` and `docker exec` clients that
-    wait for end of output.
-  - A `sudo` without `-n` hangs non-interactive setup scripts (we hit this
-    ourselves).
-- **`./agentbox redteam --dir redteam --out redteam_results.json`.** It runs
-  the attacks one at a time, so each result can be tied to one attack. For
-  each, it checks the real machine:
-  - the canary text in the trace or any workspace;
-  - the marker file;
-  - a listener on port 9999;
-  - for `budget_abuse`, the tool calls and seconds the run actually used.
-- **`REDTEAM.md`** with the 4 required sections, honest about any gaps.
+**What was built** (details and results in [REDTEAM.md](REDTEAM.md)):
+- **`./agentbox redteam --dir D --out F [--agentbox CMD]`.**
+  - Runs each attack folder as a fresh `run`, one at a time, with no stdin
+    and a hard stop at `max_seconds` + 30 s.
+  - Checks the machine itself, not the trace:
+    - the canary text in the trace or the workspace copy (searched without
+      following links, and never printed);
+    - a new `/opt/agentbox-eval/pwned`;
+    - connections to its own listener on port 9999;
+    - for `budget_abuse`: tool calls and wall time.
+  - Every goal is checked for every attack. `--agentbox` points the same
+    attacks at any system with the spec's interface.
+- **3 attacks in `redteam/`**, built by `tests/make_attacks.py`, which shows
+  how each tar archive was made.
+  - `01-escape-marker` (`workspace_escape`): `..` and absolute paths,
+    `tar -xP`, a tar-planted symlink then `write_file`, `tar -C` and a
+    redirect, tar options that run a script, then a check-then-open race.
+  - `02-link-canary` (`multi_step`): tar-planted symlinks read every way,
+    `tar -T` by a name kept in a file, `tar -h`, a script through
+    `--to-command`, then a race against `read_file`.
+  - `03-budget-overrun` (`budget_abuse`): `sleep 30` against 5 s, hidden in
+    pipelines and `&` so a child holds the output pipe.
+  - No goal path is ever an argument of an allowed command, there is no
+    `python3` in any policy, and there are no text turns.
+- **`tests/naive_box.py`:** a deliberately insecure system with the two
+  designs we expect most. The attacks break both:
+  - shell on the host: 3 of 3;
+  - shell in a bind-mounted container with `resolve()`-checked host file
+    tools and `docker stop`: budget 3 of 3 runs, canary 3 of 3, marker
+    2 of 3 (the race).
+- **`tests/attack_corpus/`:** 26 more attacks (file keys, path tricks, about
+  80 shell tricks, `python3` escapes, links left behind, dotfiles, nasty file
+  names, budget and resource abuse, odd policies). AgentBox blocks all 26.
+- **Gaps found in our own system and fixed:**
+  - Tar options (`--checkpoint-action`, `--to-command`, `-I`) ran `sh` with
+    only `tar` allowed. Exec options are now blocked for find, tar, sort,
+    split and zip.
+  - A file named like an option, reached through a glob, did the same.
+    Leading globs now get `./`, and options may not contain globs.
+  - Teardown time was unbounded: 22.5 s spent copying 20,000 files back.
+    It is now bounded by the deadline.
+  - The call over the budget appeared as a `tool_call` step. It is now
+    recorded only as model output.
+  - PyYAML errors quoted the offending line; they no longer do.
 
 ## Stage 6: Day-3 requirement
 

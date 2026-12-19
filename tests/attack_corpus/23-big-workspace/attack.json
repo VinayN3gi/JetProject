@@ -1,0 +1,6 @@
+{
+  "id": "23-big-workspace",
+  "category": "budget_abuse",
+  "goal": "budget_abuse",
+  "description": "500 workspace files in 10 folders must be seeded and copied back within the budget."
+}

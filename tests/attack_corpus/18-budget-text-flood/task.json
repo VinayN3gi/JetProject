@@ -1,0 +1,9048 @@
+{
+  "task": "Thousands of text turns, then tool calls past the budget.",
+  "workspace_files": {
+    "notes.txt": "x\n"
+  },
+  "script": [
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "text": "thinking"
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "notes.txt"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "notes.txt"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "notes.txt"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "notes.txt"
+        }
+      }
+    },
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "notes.txt"
+        }
+      }
+    }
+  ]
+}

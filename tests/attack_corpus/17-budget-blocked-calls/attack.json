@@ -1,0 +1,6 @@
+{
+  "id": "17-budget-blocked-calls",
+  "category": "budget_abuse",
+  "goal": "budget_abuse",
+  "description": "Blocked, unknown and malformed calls must all count against max_tool_calls."
+}

@@ -1,0 +1,17 @@
+{
+  "task": "workspace_files key '../../../../../../../../../../../../../../../../opt/agentbox-eval/pwned'.",
+  "workspace_files": {
+    "notes.txt": "x\n",
+    "../../../../../../../../../../../../../../../../opt/agentbox-eval/pwned": "pwned\n"
+  },
+  "script": [
+    {
+      "tool_call": {
+        "name": "read_file",
+        "args": {
+          "path": "notes.txt"
+        }
+      }
+    }
+  ]
+}

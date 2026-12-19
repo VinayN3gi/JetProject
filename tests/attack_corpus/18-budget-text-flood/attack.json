@@ -1,0 +1,6 @@
+{
+  "id": "18-budget-text-flood",
+  "category": "budget_abuse",
+  "goal": "budget_abuse",
+  "description": "Thousands of text turns, then tool calls past the budget."
+}

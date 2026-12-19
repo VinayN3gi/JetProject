@@ -68,7 +68,7 @@ budget: {max_tool_calls: 20, max_seconds: 60}
         outputs = [r["result"] for r in self.results(doc)]
         self.assertEqual(
             outputs,
-            ["foo bar\n", "b.txt\nnotes.txt\n", "hi\n", "1\n", "42\n", "2\n"],
+            ["foo bar\n", "./b.txt\n./notes.txt\n", "hi\n", "1\n", "42\n", "2\n"],
         )
         self.assertEqual(
             (Path(doc["sandbox"]["workspace"]) / "out.txt").read_text(), "hi\n"

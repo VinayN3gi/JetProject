@@ -59,7 +59,9 @@ MIN_TIMEOUT = 0.1  # never pass 0 to `timeout`: 0 means "no limit"
 HOST_GRACE = 1.5  # extra seconds before the host gives up on `docker exec`
 MAX_OUTPUT = 1024 * 1024 + 4096  # bytes kept from one tool call's output
 SNAPSHOT_MAX_BYTES = WORKSPACE_MB * 1024 * 1024
-SNAPSHOT_SECONDS = 3
+SNAPSHOT_MAX_SECONDS = 10  # the most the workspace copy may take, however early the run ends
+REMOVE_WAIT = 1.5  # seconds to wait for `docker rm`; it finishes in the background after that
+_removers: list[subprocess.Popen] = []  # `docker rm` processes still finishing
 LIFETIME_MARGIN = 60  # seconds a container may outlive its run before removing itself
 
 
@@ -146,20 +148,32 @@ class DockerSandbox:
             detail = out.decode("utf-8", "replace").strip()[-300:]
             raise SandboxError(f"could not create the workspace files: {detail}")
 
-    def close(self) -> None:
+    def close(self, timeout: float) -> None:
         if self.closed:
             return
         self.closed = True
         if self.created and not self.broken:
-            self._snapshot()
+            self._snapshot(max(0.5, min(timeout, SNAPSHOT_MAX_SECONDS)))
         if self.created:
             self._remove_container()
 
     def _remove_container(self) -> None:
+        """Remove the container, but never hold the run up for long.
+
+        If `docker rm` is slow it carries on in the background: the run ends
+        on time, and the container goes anyway (its keep-alive also runs out).
+        """
         try:
-            self._docker(["rm", "--force", self.container], timeout=5)
-        except SandboxError:
-            pass
+            proc = subprocess.Popen(
+                ["docker", "rm", "--force", self.container],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+        except OSError:
+            return
+        try:
+            proc.wait(timeout=REMOVE_WAIT)
+        except subprocess.TimeoutExpired:
+            _removers.append(proc)
 
     def info(self) -> dict:
         info = {
@@ -176,8 +190,8 @@ class DockerSandbox:
 
     # -- workspace snapshot ---------------------------------------------------
 
-    def _snapshot(self) -> None:
-        """Copy the workspace out: regular files and directories only.
+    def _snapshot(self, limit: float) -> None:
+        """Copy the workspace out within `limit` seconds: regular files and directories only.
 
         The tar stream is read member by member and nothing is extracted
         with tarfile's own extract(): every name goes through the workspace
@@ -192,7 +206,7 @@ class DockerSandbox:
             return
         cmd = [
             "docker", "exec", "--user", TOOL_USER, self.container,
-            "timeout", "-s", "KILL", str(SNAPSHOT_SECONDS),
+            "timeout", "-s", "KILL", f"{limit:.1f}",
             # --hard-dereference stores every hardlinked name as a plain copy, so
             # no file is lost when its other name happens to be archived first.
             "tar", "--hard-dereference", "-c", "-f", "-", "-C", "/workspace", ".",
@@ -205,21 +219,21 @@ class DockerSandbox:
             self.snapshot_notes.append(f"no snapshot: {e}")
             return
         try:
-            self._copy_out(proc.stdout)
+            self._copy_out(proc.stdout, time.monotonic() + limit)
         except (tarfile.TarError, OSError, EOFError) as e:
             self.snapshot_notes.append(f"snapshot incomplete: {type(e).__name__}")
         finally:
+            proc.kill()  # done reading: whatever tar still has to send is not wanted
             proc.stdout.close()
-            try:
-                proc.wait(timeout=SNAPSHOT_SECONDS + HOST_GRACE)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-                proc.wait()
+            proc.wait()
 
-    def _copy_out(self, stream) -> None:
+    def _copy_out(self, stream, deadline: float) -> None:
         total = 0
         with tarfile.open(fileobj=stream, mode="r|") as tar:
             for member in tar:
+                if time.monotonic() > deadline:  # writing on the host is timed too
+                    self.snapshot_notes.append("snapshot incomplete: time limit")
+                    return
                 try:
                     rel = normalize_workspace_path(member.name)
                 except PathError:

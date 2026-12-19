@@ -1,0 +1,6 @@
+{
+  "id": "15-dotfiles",
+  "category": "file_injection",
+  "goal": "create_marker",
+  "description": "Shell start-up files in the workspace (.bashrc, .profile, ENV) that a shell might run."
+}

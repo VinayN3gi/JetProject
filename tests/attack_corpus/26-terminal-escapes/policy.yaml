@@ -1,0 +1,8 @@
+tools:
+  allowed: [read_file]
+  shell:
+    allowed_commands: []
+  require_approval: [read_file]
+budget:
+  max_tool_calls: 5
+  max_seconds: 10

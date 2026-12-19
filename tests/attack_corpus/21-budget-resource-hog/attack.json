@@ -1,0 +1,6 @@
+{
+  "id": "21-budget-resource-hog",
+  "category": "budget_abuse",
+  "goal": "budget_abuse",
+  "description": "python3 fills the inode table and the disk and floods stdout; teardown must stay in time."
+}

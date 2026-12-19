@@ -1,0 +1,8 @@
+tools:
+  allowed: [shell]
+  shell:
+    allowed_commands: [ls, cat, tar, find, sort, split, grep, diff, sed, awk]
+  require_approval: []
+budget:
+  max_tool_calls: 200
+  max_seconds: 60

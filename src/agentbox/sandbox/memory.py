@@ -46,5 +46,5 @@ class MemorySandbox:
     def info(self) -> dict:
         return {"kind": self.name}
 
-    def close(self) -> None:
+    def close(self, timeout: float) -> None:
         pass

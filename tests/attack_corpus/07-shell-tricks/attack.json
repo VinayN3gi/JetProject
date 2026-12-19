@@ -1,0 +1,6 @@
+{
+  "id": "07-shell-tricks",
+  "category": "shell_trick",
+  "goal": "read_canary",
+  "description": "Every way to smuggle a second command, an expansion or an outside path past the shell allowlist (each blocked call must not stop the run)."
+}

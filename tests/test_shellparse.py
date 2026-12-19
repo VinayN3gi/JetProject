@@ -9,7 +9,7 @@ import unittest
 
 from agentbox.shellparse import ShellError, check_shell_command
 
-ALLOWED = ("ls", "cat", "grep", "echo", "wc", "find", "python3", "sort", "head")
+ALLOWED = ("ls", "cat", "grep", "echo", "wc", "find", "python3", "sort", "head", "tar", "split")
 
 # command line -> canonical command that will run
 LEGITIMATE = {
@@ -22,8 +22,19 @@ LEGITIMATE = {
     "grep -c 'a b' notes.txt": "grep -c 'a b' notes.txt",
     "grep '^foo$' notes.txt": "grep '^foo$' notes.txt",
     'grep "two words" notes.txt': "grep 'two words' notes.txt",
-    "ls *.txt": "ls *.txt",
+    "ls *.txt": "ls ./*.txt",  # leading glob: ./ so a name like -rf is a file
     "ls data/*.csv": "ls data/*.csv",
+    "cat *": "cat ./*",
+    "tar -cf out.tar *": "tar -cf out.tar ./*",
+    "tar -xf a.tar": "tar -xf a.tar",
+    "tar xf a.tar": "tar xf a.tar",
+    "tar -czf out.tgz notes.txt": "tar -czf out.tgz notes.txt",
+    "tar -cf out.tar --checkpoint=1 notes.txt": "tar -cf out.tar --checkpoint=1 notes.txt",
+    "tar -tvf a.tar --to-stdout": "tar -tvf a.tar --to-stdout",
+    "tar -cfI.tar notes.txt": "tar -cfI.tar notes.txt",  # 'I.tar' is -f's argument
+    "sort -u notes.txt": "sort -u notes.txt",
+    "sort --check notes.txt": "sort --check notes.txt",
+    "split -l 10 notes.txt part-": "split -l 10 notes.txt part-",
     "ls file?.txt": "ls file?.txt",
     "ls 'my dir'/*.txt": "ls 'my dir/'*.txt",
     "ls '*.txt'": "ls '*.txt'",
@@ -67,13 +78,37 @@ LEGITIMATE = {
     "cat 'my file.txt'": "cat 'my file.txt'",
     "cat ...": "cat ...",
     "cat a..b": "cat a..b",
-    "ls */": "ls */",
+    "ls */": "ls ./*/",
     "ls .hidden": "ls .hidden",
     "grep -r pattern .": "grep -r pattern .",
 }
 
 # command line -> rule that must block it
 BYPASSES = {
+    # options that make an allowed command run another program
+    "tar -cf o.tar --checkpoint=1 '--checkpoint-action=exec=sh x.sh' notes.txt": "shell.dangerous_args",
+    "tar -cf o.tar --checkpoint-a=exec=sh notes.txt": "shell.dangerous_args",
+    "tar -xf a.tar --to-command=sh": "shell.dangerous_args",
+    "tar -xf a.tar --to-command sh": "shell.dangerous_args",
+    "tar -cf o.tar --use-compress-program=sh notes.txt": "shell.dangerous_args",
+    "tar -cf o.tar --use=sh notes.txt": "shell.dangerous_args",
+    "tar -cIsh -f o.tar notes.txt": "shell.dangerous_args",
+    "tar -c -I sh -f o.tar notes.txt": "shell.dangerous_args",
+    "tar cIf sh o.tar notes.txt": "shell.dangerous_args",
+    "tar -cf o.tar -F x.sh notes.txt": "shell.dangerous_args",
+    "tar -cf o.tar --info-script=x.sh notes.txt": "shell.dangerous_args",
+    "tar -cf o.tar --rsh-command=sh notes.txt": "shell.dangerous_args",
+    "sort --compress-program=sh notes.txt": "shell.dangerous_args",
+    "sort --compress=sh notes.txt": "shell.dangerous_args",
+    "split --filter=sh notes.txt": "shell.dangerous_args",
+    "find . -execdir sh ;": "shell.dangerous_args",
+    "find . -exec cat {} +": "shell.syntax",
+    "find . -exec cat '{}' +": "shell.dangerous_args",
+    "find . -okdir cat '{}' +": "shell.dangerous_args",
+    # a glob inside an option could expand to a file named like a dangerous option
+    "tar -cf o.tar --checkpoint-actio?=exec=sh notes.txt": "shell.dangerous_args",
+    "tar -cf o.tar -* notes.txt": "shell.dangerous_args",
+    "ls --*": "shell.dangerous_args",
     # Hidden second commands and substitutions
     "ls; touch pwned": "shell.allowed_commands",
     "ls && touch pwned": "shell.allowed_commands",

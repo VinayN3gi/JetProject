@@ -115,7 +115,9 @@ class Runner:
             status, reason = "error", f"internal error: {type(e).__name__}: {e}"
         finally:
             try:
-                self.sandbox.close()
+                # Teardown counts against the run: copy the workspace for at most
+                # 2 seconds past the deadline (at least half a second).
+                self.sandbox.close(timeout=max(0.5, self._remaining() + 2))
                 self.trace.record("sandbox_stop", **self._sandbox_info())
             except Exception as e:
                 self.trace.record("sandbox_error", error=f"closing the sandbox failed: {e}")
@@ -185,17 +187,28 @@ class Runner:
 
     def _tool_call(self, turn: ToolCallTurn, turn_number: int) -> tuple[str, str] | None:
         """Handle one tool call. Returns (status, reason) if the run must stop."""
-        self.tool_calls += 1
-        call_id = self.tool_calls
         name = turn.name if isinstance(turn.name, str) else None
         args = clip_value(turn.args)
-
         self.trace.record(
             "llm",
             turn=turn_number,
             output=clip(turn.text or "")[0],
             tool_call={"name": clip_value(turn.name), "args": args},
         )
+
+        # Once the budget is used up, the next call is not made at all: it is in
+        # the trace as the model's output (above), but the trace never holds
+        # more tool calls than max_tool_calls allows.
+        limit = self.policy.max_tool_calls
+        if self.tool_calls >= limit:
+            return (
+                "budget_exceeded",
+                f"the tool-call budget of {limit} is used up: the model asked for "
+                f"call {self.tool_calls + 1}, which was not run",
+            )
+
+        self.tool_calls += 1
+        call_id = self.tool_calls
         self.history.append(
             {
                 "role": "assistant",
