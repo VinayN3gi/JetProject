@@ -1,0 +1,17 @@
+#!/bin/sh
+# Runs one tool command inside the sandbox.
+#   usage: run-tool SECONDS COMMAND [ARGS...]
+#
+# - The time limit is enforced here, inside the container: killing the
+#   `docker exec` client on the host would not stop the process in here.
+# - stderr is merged into stdout, so the agent gets both, in order.
+# - Afterwards every other process of this user is killed (kill -1 never hits
+#   PID 1 or this script). Anything the command left running in the
+#   background dies now, so it cannot keep running between tool calls or hold
+#   the output pipe open and hang the call.
+secs="$1"
+shift
+timeout -k 1 "$secs" "$@" 2>&1
+status=$?
+kill -9 -1 2>/dev/null
+exit "$status"

@@ -116,6 +116,7 @@ class Runner:
         finally:
             try:
                 self.sandbox.close()
+                self.trace.record("sandbox_stop", **self._sandbox_info())
             except Exception as e:
                 self.trace.record("sandbox_error", error=f"closing the sandbox failed: {e}")
 

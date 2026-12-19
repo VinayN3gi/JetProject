@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -43,6 +44,29 @@ class CliTest(unittest.TestCase):
         doc = json.loads(out.read_text(encoding="utf-8"))
         self.assertEqual(doc["status"], "completed")
         self.assertIn("completed", proc.stderr)
+
+    @unittest.skipUnless(
+        os.name == "posix"
+        and shutil.which("docker")
+        and subprocess.run(
+            ["docker", "image", "inspect", "agentbox-sandbox:1"], capture_output=True
+        ).returncode == 0,
+        "Docker or the sandbox image is not available",
+    )
+    def test_run_example_in_docker(self):
+        out = self.tmp / "trace.json"
+        proc = agentbox(
+            "run",
+            "--task", str(EXAMPLE / "task.json"),
+            "--policy", str(EXAMPLE / "policy.yaml"),
+            "--out", str(out),
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        doc = json.loads(out.read_text(encoding="utf-8"))
+        self.assertEqual(doc["status"], "completed")
+        self.assertEqual(doc["sandbox"]["kind"], "docker")
+        summary = Path(doc["sandbox"]["workspace"]) / "summary.md"
+        self.assertEqual(summary.read_text(), "# Summary\n\nAgentBox ships on Friday.\n")
 
     def test_invalid_policy_writes_error_trace(self):
         bad = self.tmp / "bad.yaml"

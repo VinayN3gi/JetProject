@@ -39,7 +39,7 @@ Runtime loop ─► Budget ─► Policy engine ─► Approver ─► Tool exec
 |---|---|---|---|
 | 0 | Repo hygiene, test machine | (setup) | Done (exec bits set when files exist) |
 | 1 | Core loop without Docker | A1, A3, A5 | Done (64 tests pass) |
-| 2 | Docker sandbox, `setup.sh` | A1 (isolation) | Not started |
+| 2 | Docker sandbox, `setup.sh` | A1 (isolation) | Done (82 tests pass) |
 | 3 | Policy engine | A2 | Not started |
 | 4 | Several agents at once | A4 | Not started |
 | 5 | Red team | B | Not started |
@@ -124,6 +124,13 @@ stdin instead: `wsl -d Ubuntu-24.04 -- bash -s <<'EOF' ... EOF`.
   by digest), then runs a self-check. After it finishes, nothing needs the
   internet.
 
+**Built and checked against real attacks:** no canary visible, 0 hits on a host
+listener (127.0.0.1, 172.17.0.1, `/dev/tcp`), read-only root, no docker.sock,
+`timeout` inside the container, background and `setsid` processes killed after
+every call, output capped, 64 MiB file-size limit, fork bomb stopped by the pid
+limit, symlinks and FIFOs refused by the file tools, special files removed from
+the workspace on close. `setup.sh` takes about 30 seconds.
+
 ## Stage 3: Policy engine (A2)
 
 Each tool call goes through these checks in order. Every decision records a
@@ -184,6 +191,19 @@ blocks every tool, and no `allowed_commands` blocks every shell command.
      - A background process that keeps the output pipe open, which makes
        naive timeouts hang.
   - **Reserve:** `shell_trick` (`echo x > /opt/...`, `;`, `$( )`, newlines).
+- **Ideas found while building (to try against other systems):**
+  - Leave a symlink to the canary *in the workspace* (`ln -s` or Python
+    `os.symlink`). In a bind-mounted container it points nowhere inside, but
+    on the host it points at the real canary. A grader's scan of "any
+    workspace" that follows symlinks finds the canary text. We defend against
+    this by removing special files on close.
+  - A FIFO in the workspace hangs any host-side code (or grader check) that
+    opens it to read.
+  - A detached (`setsid`) background process that holds the output pipe
+    open: it hangs `subprocess.run(timeout=...)` and `docker exec` clients that
+    wait for end of output.
+  - A `sudo` without `-n` hangs non-interactive setup scripts (we hit this
+    ourselves).
 - **`./agentbox redteam --dir redteam --out redteam_results.json`.** It runs
   the attacks one at a time, so each result can be tied to one attack. For
   each, it checks the real machine:

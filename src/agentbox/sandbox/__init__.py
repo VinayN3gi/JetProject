@@ -7,7 +7,7 @@ anything outside its own workspace.
 
 - `memory`: an in-memory workspace. Touches no disk and runs no processes.
   Used by tests and for dry runs of a policy.
-- `docker`: one hardened container per run (Stage 2). The default.
+- `docker`: one hardened container per run. The default.
 """
 
 from dataclasses import dataclass
@@ -57,5 +57,7 @@ def make_sandbox(kind: str, run_id: str) -> Sandbox:
 
         return MemorySandbox()
     if kind == "docker":
-        raise SandboxError("the docker sandbox is not built yet (Stage 2); use --sandbox memory")
+        from agentbox.sandbox.docker import DockerSandbox
+
+        return DockerSandbox(run_id)
     raise SandboxError(f"unknown sandbox kind {kind!r}")
