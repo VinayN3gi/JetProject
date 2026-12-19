@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# AgentBox command-line entry point.
+#   ./agentbox run --task task.json --policy policy.yaml --out trace.json
+#   ./agentbox --help
+set -euo pipefail
+
+# Resolve the repo directory even when called through a symlink or from elsewhere.
+here="$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")" && pwd)"
+
+# Import AgentBox only from this repo:
+# - PYTHONPATH is set to the repo's src/ alone (any inherited value is dropped),
+# - `python3 -P` does not put the current directory on sys.path, so a stray
+#   `yaml.py` or `json.py` wherever ./agentbox is run from cannot be imported.
+export PYTHONPATH="$here/src"
+exec python3 -P -m agentbox "$@"

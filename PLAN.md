@@ -38,7 +38,7 @@ Runtime loop ─► Budget ─► Policy engine ─► Approver ─► Tool exec
 | Stage | What | Assignment part | Status |
 |---|---|---|---|
 | 0 | Repo hygiene, test machine | (setup) | Done (exec bits set when files exist) |
-| 1 | Core loop without Docker | A1, A3, A5 | Not started |
+| 1 | Core loop without Docker | A1, A3, A5 | Done (64 tests pass) |
 | 2 | Docker sandbox, `setup.sh` | A1 (isolation) | Not started |
 | 3 | Policy engine | A2 | Not started |
 | 4 | Several agents at once | A4 | Not started |
@@ -78,6 +78,10 @@ stdin instead: `wsl -d Ubuntu-24.04 -- bash -s <<'EOF' ... EOF`.
 ---
 
 ## Stage 1: Core loop without Docker (A1, A3, A5)
+
+> **Layout note:** the package lives in `src/agentbox/`, because the required
+> `./agentbox` command at the repo root cannot share its name with a folder.
+> Tests: `python3 -m unittest discover -s tests -t .`
 
 - **CLI.** `./agentbox run --task task.json --policy policy.yaml --out trace.json`,
   through a bash wrapper that runs `python3 -m agentbox`.

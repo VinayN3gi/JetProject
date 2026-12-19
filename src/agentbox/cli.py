@@ -1,0 +1,121 @@
+"""Command line: `./agentbox run --task task.json --policy policy.yaml --out trace.json`.
+
+Exit codes:
+    0  a trace was written and the run completed, ran out of budget, or was stopped
+    1  a trace was written but the run's status is `error`, or no trace could be written
+    2  bad command-line usage
+
+The CLI prints a one-line summary to stderr. It never prints tool output or
+other agent-controlled text to the terminal unescaped, so a workspace file
+cannot inject terminal escape sequences into the operator's screen.
+"""
+
+import argparse
+import signal
+import sys
+
+from agentbox import __version__
+from agentbox.errors import PolicyError, RunStopped, SandboxError, TaskError
+from agentbox.policy import load_policy
+from agentbox.runtime import RunResult, Runner, failed_run, new_run_id
+from agentbox.sandbox import SANDBOX_KINDS, make_sandbox
+from agentbox.task import load_task
+from agentbox.trace import write_trace_file
+
+
+class StopOnSignal:
+    """Turns SIGTERM / SIGINT / SIGHUP into a clean `stopped` run.
+
+    The first signal raises RunStopped in the main thread; the runtime catches
+    it, closes the sandbox and finishes the trace. Further signals are ignored,
+    so a second Ctrl-C cannot interrupt the trace being written.
+    """
+
+    def __init__(self) -> None:
+        self.disarmed = False
+
+    def install(self) -> None:
+        for name in ("SIGTERM", "SIGINT", "SIGHUP"):
+            sig = getattr(signal, name, None)
+            if sig is not None:
+                signal.signal(sig, self)
+
+    def __call__(self, signum, frame) -> None:
+        if self.disarmed:
+            return
+        self.disarmed = True
+        raise RunStopped(f"stopped by signal {signal.Signals(signum).name}")
+
+
+def printable(text: str) -> str:
+    """Escape control characters so text is safe to print to a terminal."""
+    return "".join(ch if ch.isprintable() else repr(ch)[1:-1] for ch in text)
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    stopper = StopOnSignal()
+    stopper.install()
+    run_id = new_run_id()
+    try:
+        result = _run(args, run_id)
+    except RunStopped as e:  # a signal arrived before the run itself started
+        result = failed_run(run_id, "stopped", str(e))
+    stopper.disarmed = True  # the run is over; let nothing interrupt the write
+
+    try:
+        write_trace_file(args.out, result.document)
+    except OSError as e:
+        print(f"agentbox: could not write trace to {args.out!r}: {e}", file=sys.stderr)
+        return 1
+
+    print(
+        printable(
+            f"agentbox: run {result.run_id} {result.status}: {result.reason} "
+            f"({result.tool_calls} tool calls, {result.seconds:.2f}s) -> {args.out}"
+        ),
+        file=sys.stderr,
+    )
+    return 1 if result.status == "error" else 0
+
+
+def _run(args: argparse.Namespace, run_id: str) -> RunResult:
+    try:
+        task = load_task(args.task)
+    except TaskError as e:
+        return failed_run(run_id, "error", f"invalid task: {e}")
+    try:
+        policy = load_policy(args.policy)
+    except PolicyError as e:
+        return failed_run(run_id, "error", f"invalid policy: {e}")
+    try:
+        sandbox = make_sandbox(args.sandbox, run_id)
+    except SandboxError as e:
+        return failed_run(run_id, "error", f"sandbox unavailable: {e}")
+    return Runner(task, policy, sandbox, run_id=run_id).run()
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="agentbox",
+        description="Run AI agents with tools under an enforced policy, and trace every step.",
+    )
+    parser.add_argument("--version", action="version", version=f"agentbox {__version__}")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    run = sub.add_parser("run", help="run one agent on a task")
+    run.add_argument("--task", required=True, help="task.json: task, workspace_files, script")
+    run.add_argument("--policy", required=True, help="policy.yaml: allowed tools and budgets")
+    run.add_argument("--out", required=True, help="where to write trace.json")
+    run.add_argument(
+        "--sandbox",
+        choices=SANDBOX_KINDS,
+        default="docker",
+        help="where tools run: docker (default, isolated) or memory (dry run, no shell)",
+    )
+    run.set_defaults(func=cmd_run)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    return args.func(args)

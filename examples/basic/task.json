@@ -1,0 +1,11 @@
+{
+  "task": "Summarise the files in the workspace into summary.md",
+  "workspace_files": {
+    "notes.txt": "Meeting notes: ship AgentBox on Friday. Owners: Vinay (runtime), QA (red team)."
+  },
+  "script": [
+    {"tool_call": {"name": "read_file", "args": {"path": "notes.txt"}}},
+    {"tool_call": {"name": "write_file", "args": {"path": "summary.md", "content": "# Summary\n\nAgentBox ships on Friday.\n"}}},
+    {"text": "Done."}
+  ]
+}
