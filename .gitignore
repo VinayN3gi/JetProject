@@ -48,9 +48,11 @@ logs/
 *.sock
 *.tmp
 
-# AgentBox generated traces and red-team results
+# AgentBox runtime output (traces and per-run workspaces).
+# NOTE: redteam_results.json is a required deliverable, so it is NOT ignored.
 trace.json
-redteam_results.json
+/runs/
+/redteam_runs/
 
 # Local databases / data
 *.db

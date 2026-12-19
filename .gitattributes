@@ -1,0 +1,19 @@
+# Everything is graded on Ubuntu: keep LF line endings in the repo and in
+# working trees, even on Windows checkouts (core.autocrlf=true would
+# otherwise turn setup.sh / agentbox into CRLF and break the shebang).
+* text=auto eol=lf
+
+# Files that must be executable on Linux need LF without exception.
+*.sh      text eol=lf
+agentbox  text eol=lf
+*.py      text eol=lf
+Dockerfile text eol=lf
+*.yaml    text eol=lf
+*.yml     text eol=lf
+*.json    text eol=lf
+*.md      text eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.pdf binary
