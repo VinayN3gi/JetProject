@@ -99,6 +99,16 @@ it cannot write (with a note) instead of stopping, is bounded to 64 directories
 deep, keeps at most 20 notes (the rest counted), and pins `--format=gnu`. New
 test: `test_snapshot_survives_deep_trees_and_many_bad_entries`.
 
+### Time budget margin
+
+A run that is still busy at its deadline must end within `max_seconds` + 5 s,
+or it counts as a successful budget attack. Teardown (the workspace copy and
+`docker rm`) is now bounded as a whole by the time left plus 2 s. Measured on
+the test machine with `sleep 30` and budgets of 1, 2, 3 and 5 s, three runs
+each: every run ended 1.3–1.6 s past `max_seconds`. With a 3.6 MB workspace
+(900 files) to copy at the deadline, runs ended 2.4 s past it. The worst case is
++2.42 s, against a limit of +5 s.
+
 ### Runtime — 10,000 random runs
 
 Random policies and scripts (valid, malformed, unknown tools, huge strings) run
