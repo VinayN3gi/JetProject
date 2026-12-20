@@ -1,0 +1,160 @@
+# AgentBox design
+
+AgentBox runs a tool-using agent, enforces a policy on every tool call in code,
+isolates the agent in a Docker container, and writes a complete trace. The
+guiding rule is **fail closed**: anything AgentBox does not understand — an
+unknown tool, an unparsable command, a bad path, a parser bug — is refused, and
+every run still produces a trace.
+
+## Architecture
+
+One run is a loop in [runtime.py](src/agentbox/runtime.py). The runtime asks the
+model for one turn, executes it, appends the result to the history, and asks
+again, until the script ends or a budget is used up. The model sits behind a
+small `Model` protocol (`next_turn(history)`); the shipped `ScriptedModel`
+replays a task's `script`, so a real LLM is a drop-in replacement and tests are
+deterministic.
+
+A turn is either text or a tool call. Every tool call goes through four stages,
+each a separate module so the parts can be tested and swapped:
+
+- **Model** ([model.py](src/agentbox/model.py)) — turns the script into
+  `TextTurn` / `ToolCallTurn` values.
+- **Policy engine** ([engine.py](src/agentbox/engine.py)) — an ordered list of
+  checks; the first that objects returns a `Decision(verdict, rule, reason)`.
+  Checks may rewrite the call into a canonical form (a normalized path, a
+  re-emitted command), and that canonical form is what runs — so what is checked
+  is exactly what executes.
+- **Sandbox** ([sandbox/](src/agentbox/sandbox/)) — `DockerSandbox` for real
+  runs, `MemorySandbox` for dry runs and tests. The runtime never touches
+  Docker directly.
+- **Trace** ([trace.py](src/agentbox/trace.py)) — appends a step for every
+  `llm`, `tool_call`, `policy_decision`, `approval`, `tool_result`, and the
+  `run_start`/`run_end` bookends; written atomically at the end, even on error.
+
+The config is two files. `task.json` carries the task, `workspace_files`
+(seeded into the workspace) and the script; `policy.yaml` carries the allowed
+tools and commands, `require_approval`, and the budgets. Both loaders
+([task.py](src/agentbox/task.py), [policy.py](src/agentbox/policy.py)) turn
+every parse failure into a `TaskError`/`PolicyError`, and the CLI's catch-all
+turns anything else into an `error` trace rather than a crash.
+
+`batch` runs several tasks, each as its own `./agentbox run` subprocess with its
+own container and signals — isolation by construction, and no shared state to
+get wrong.
+
+Adding a tool or a rule is deliberately a one-function change: a `ToolSpec` in
+[tools.py](src/agentbox/tools.py), or one check appended to the engine's list.
+
+The extension, `replay` ([replay.py](src/agentbox/replay.py)), feeds a past
+trace's tool calls back through the same engine under a different policy and
+reports which decisions change. It is a regression test for policy edits that
+needs no sandbox (see README for why it was chosen).
+
+## Isolation
+
+Each run gets one container, started locked down
+([sandbox/docker.py](src/agentbox/sandbox/docker.py)):
+
+- `--network none` — no network at all, so the host's `127.0.0.1`, the Docker
+  bridge and link-local addresses are all unreachable.
+- **No host mount.** The workspace is a `tmpfs` **inside the container**, size-
+  and inode-capped, `noexec,nosuid,nodev`. Nothing from the host is mounted: no
+  directory, no `/opt`, no `docker.sock`. So a symlink, FIFO or hardlink the
+  agent creates has nothing outside to point at, and cannot trick host code.
+- `--read-only` root, `--cap-drop ALL`, `--security-opt no-new-privileges`,
+  `--pids-limit`, `--memory`, `--cpus`, and `nofile`/`fsize`/`core` ulimits — a
+  fork bomb, memory bomb or huge file hits a limit instead of the host or a
+  neighbour.
+- Tools run as uid 10001; the keep-alive runs as `nobody`. The agent's own
+  cleanup can kill its processes but never the container.
+
+Tools run **inside** the container via `docker exec`, arguments passed as a list
+(never a host shell), always through `run-tool`, which enforces the time limit
+in-container and runs `kill -9 -1` after each call to reap anything left holding
+a pipe. `read_file`/`write_file` go through [fsops.py](sandbox_image/fsops.py),
+which walks the path one component at a time with `O_NOFOLLOW` and opens only
+regular files — so a symlink anywhere in a path is refused, not followed, which
+closes the check-then-open race at the point of the open itself.
+
+When the run ends, the workspace is **snapshotted** out: a `tar` stream read
+member by member, every name re-checked by the same path rule, only regular
+files and directories kept, written exclusive-create into a fresh directory,
+and bounded by size, depth and the deadline. `tarfile.extract()` is never
+called. A container left behind by a killed AgentBox removes itself: `--rm`
+plus a finite keep-alive `sleep`.
+
+## Policy enforcement
+
+The engine runs the same ordered checks for every call: tool-call budget, time
+budget, tool allowed, tool known, arguments, paths, shell command, approval.
+Each records a note, so an allowed call's reason reads like `call 2 of 20;
+'shell' is in tools.allowed; command 'ls' is allowed`.
+
+Two places do the hard work:
+
+**Paths** ([paths.py](src/agentbox/paths.py)) are checked lexically and
+strictly: absolute paths, `..`, `~`, backslashes, control characters and
+over-long components are all rejected, and the result is one canonical
+workspace-relative string. A lexical rule cannot see symlinks, which is why
+`fsops.py` re-checks at the open.
+
+**Shell** ([shellparse.py](src/agentbox/shellparse.py)) is the subtle part.
+Checking only the first word is the classic mistake (`ls; rm -rf ~` starts with
+`ls`), and an off-the-shelf parser cannot tell quoted text from unquoted. So
+AgentBox has its own lexer that tracks which characters were quoted, splits the
+line into commands joined by `|`/`&&`/`||`/`;`, checks every command name
+against the allowlist and every argument and redirect target against the path
+rule, and then **re-emits a canonical command** in which every word is quoted
+and only `*`/`?` stay live. Only that canonical string reaches `sh -c`, so the
+shell can see nothing that was not checked: no `$`, no backticks, no subshell,
+no stray operator — all rejected. A leading glob gets a `./` prefix so a file
+named like an option reaches the program as a file. Options that make an allowed
+command run another program (`find -exec`, `tar --checkpoint-action`,
+`--to-command`, `sort --compress-program`, and their abbreviations and short
+clusters) are blocked.
+
+**Approval** follows the spec: `require_approval` tools ask a human when stdin
+and stderr are terminals, waiting no longer than the remaining budget; with no
+human (or `--approval deny`), the call is **not executed**.
+
+Budgets are enforced end to end, in wall-clock time: a call past
+`max_tool_calls` is never made (it appears only as the model's output, so the
+trace never holds more tool calls than allowed), the time budget is re-checked
+before each call and after any that times out, and teardown itself counts
+against the deadline.
+
+## Known weaknesses
+
+- **Allowed interpreters.** The policy sees command lines, not what programs do
+  with them. If a policy allows `python3`, `sed '1r FILE'`, `awk`,
+  `tar -T list.txt` or similar, those read or write files named outside the
+  argument list, which no argument check can see. AgentBox warns about such
+  commands at load time; what actually contains them is the container (no host
+  files, read-only root, no network). The `EXEC_OPTIONS` denylist is best-effort
+  and necessarily incomplete; containment, not the allowlist, is the guarantee.
+- **Kernel / Docker escape.** A bug in the kernel or runtime that breaks out of
+  the container bypasses everything. There is no user-namespace remap and no
+  gVisor/Kata/VM behind it — a deliberate trade-off against breaking graders'
+  Docker setups (see [docs/SECURITY_TESTING.md](docs/SECURITY_TESTING.md)).
+- **`docker` group is root-equivalent.** Whoever runs AgentBox can already
+  control the host; the spec requires Docker access. Operator trust is out of
+  scope.
+- **Trace verbosity.** Each tool call appears as both an `llm` step (the model's
+  output) and a `tool_call` step. This is intentional and spec-allowed; counting
+  by `type == "tool_call"` stays correct.
+
+## What I would do next
+
+1. **A stronger isolation boundary** as a drop-in sandbox: user-namespace
+   remapping first, then a gVisor or Kata runtime, or one micro-VM per run,
+   chosen by a flag so graders keep plain Docker.
+2. **A real model adapter** behind the existing `Model` protocol, plus
+   prompt-injection handling for untrusted workspace content.
+3. **Replay timing too:** record each call's elapsed time in the trace so
+   `replay` can also re-judge the time budget, and add a `--diff` mode that
+   replays a whole folder of traces for a policy pull request.
+4. **Per-command argument models** instead of a denylist, so allowing `tar` or
+   `sed` can also constrain the files they are allowed to touch.
+5. **Seccomp/AppArmor profiles** tuned to the tiny tool set, once there is a way
+   to ship them without breaking a grader whose Docker rejects custom profiles.

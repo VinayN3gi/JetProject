@@ -47,10 +47,11 @@ Runtime loop ─► Budget ─► Policy engine ─► Approver ─► Tool exec
 | 3 | Policy engine | A2 | Done (103 tests pass) |
 | 4 | Several agents at once | A4 | Done (105 tests pass) |
 | 5 | Red team | B | Done (see REDTEAM.md) |
+| 5b | Fuzz campaign, CVE review, verifier fixes | B | Done (see docs/SECURITY_TESTING.md) |
 | 6 | Day-3 requirement | (day 3) | Waiting for the requirement |
-| 7 | Docs, clean-room test, tag | (submission) | Not started |
-| 8 | Extension (optional) | C | Not started |
-| 9 | Video script | (submission) | Not started |
+| 7 | Docs, clean-room test, tag | (submission) | README and DESIGN done; clean-room test and tag left |
+| 8 | Extension (optional) | C | Done: `replay` |
+| 9 | Video script | (submission) | Drafted (kept out of git) |
 
 ---
 
@@ -227,7 +228,7 @@ pipelines), kept as a regression suite, plus Docker end-to-end budget tests
 **What was built:**
 - `./agentbox batch --policy P --out-dir D task1.json task2.json ...`
   - Writes `D/<task>.trace.json`; same-named tasks become `-2`, `-3`.
-  - `--max-parallel` (default: all at once), `--sandbox`.
+  - `--max-parallel` (default 8; 0 means all at once), `--sandbox`.
   - Exit 0 only if every run ends `completed`, `budget_exceeded` or `stopped`.
 - Every child runs with stdin closed, so `require_approval` tools are denied in
   a batch: there is no human to ask.
