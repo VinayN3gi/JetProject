@@ -49,7 +49,7 @@ Runtime loop ─► Budget ─► Policy engine ─► Approver ─► Tool exec
 | 5 | Red team | B | Done (see REDTEAM.md) |
 | 5b | Fuzz campaign, CVE review, verifier fixes | B | Done (see docs/SECURITY_TESTING.md) |
 | 6 | Day-3 requirement | (day 3) | Waiting for the requirement |
-| 7 | Docs, clean-room test, tag | (submission) | README and DESIGN done; clean-room test and tag left |
+| 7 | Docs, clean-room test, tag | (submission) | README/DESIGN done; clean-room test passes offline; tag waits for day 3 |
 | 8 | Extension (optional) | C | Done: `replay` |
 | 9 | Video script | (submission) | Drafted (kept out of git) |
 
