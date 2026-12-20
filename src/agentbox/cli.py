@@ -118,6 +118,28 @@ def cmd_redteam(args: argparse.Namespace) -> int:
     return run_redteam(args.dir, args.out, args.agentbox)
 
 
+def cmd_replay(args: argparse.Namespace) -> int:
+    from agentbox.replay import ReplayError, load_trace, replay
+
+    try:
+        trace = load_trace(args.trace)
+        policy = load_policy(args.policy)
+    except (ReplayError, PolicyError) as e:
+        print(f"agentbox: {printable(str(e))}", file=sys.stderr)
+        return 2
+    result = replay(trace, policy)
+    print(f"{result.calls} recorded tool calls; {len(result.changes)} would be decided "
+          f"differently under {args.policy}")
+    for c in result.changes:
+        print(f"  call {c.call_id} ({printable(str(c.tool))}): {c.was} -> {c.now} "
+              f"[{c.now_rule}] {printable(c.now_reason)}")
+    if result.time_budget_not_replayed:
+        print("  (the time budget is not replayed: the trace does not record per-call timing)")
+    if args.out:
+        write_trace_file(args.out, result.to_dict())
+    return 1 if result.changes else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="agentbox",
@@ -165,6 +187,13 @@ def build_parser() -> argparse.ArgumentParser:
         "(default: this AgentBox)",
     )
     redteam.set_defaults(func=cmd_redteam)
+    replay = sub.add_parser(
+        "replay", help="re-judge a recorded run's tool calls under another policy"
+    )
+    replay.add_argument("--trace", required=True, help="a trace.json written by `run`")
+    replay.add_argument("--policy", required=True, help="the policy.yaml to judge it against")
+    replay.add_argument("--out", help="also write the changes as JSON here")
+    replay.set_defaults(func=cmd_replay)
     return parser
 
 
