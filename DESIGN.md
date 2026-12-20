@@ -80,7 +80,8 @@ closes the check-then-open race at the point of the open itself.
 When the run ends, the workspace is **snapshotted** out: a `tar` stream read
 member by member, every name re-checked by the same path rule, only regular
 files and directories kept, written exclusive-create into a fresh directory,
-and bounded by size, depth and the deadline. `tarfile.extract()` is never
+and bounded by size (16 MiB, 4,096 entries), depth and the deadline. The trace
+records whether the copy is complete. `tarfile.extract()` is never
 called. A container left behind by a killed AgentBox removes itself: `--rm`
 plus a finite keep-alive `sleep`.
 
@@ -140,6 +141,11 @@ against the deadline.
 - **`docker` group is root-equivalent.** Whoever runs AgentBox can already
   control the host; the spec requires Docker access. Operator trust is out of
   scope.
+- **Host disk across runs.** Each run leaves its workspace copy in `runs/`,
+  and AgentBox never deletes old runs. A copy holds at most 16 MiB and 4,096
+  files and folders, and is skipped when under about 1 GiB would stay free.
+  Many hostile runs can still use the disk down to that floor, after which
+  copies stop. Long-lived installs need housekeeping.
 - **Trace verbosity.** Each tool call appears as both an `llm` step (the model's
   output) and a `tool_call` step. This is intentional and spec-allowed; counting
   by `type == "tool_call"` stays correct.

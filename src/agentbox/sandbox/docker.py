@@ -31,7 +31,9 @@ Because the workspace is never shared with the host while the agent runs,
 nothing the agent creates (a symlink to the canary, a FIFO, a hardlink) can
 trick host code. When the run ends, a *snapshot* of the workspace is copied
 out for inspection: regular files and directories only, names checked by the
-same path rule as tool arguments.
+same path rule as tool arguments, at most 16 MiB and 4,096 entries, and none
+at all when the host disk is nearly full. The trace says whether the copy is
+complete, so nobody mistakes a partial copy for the whole workspace.
 """
 
 import io
@@ -58,7 +60,16 @@ WORKSPACE_MB = 128
 MIN_TIMEOUT = 0.1  # never pass 0 to `timeout`: 0 means "no limit"
 HOST_GRACE = 1.5  # extra seconds before the host gives up on `docker exec`
 MAX_OUTPUT = 1024 * 1024 + 4096  # bytes kept from one tool call's output
-SNAPSHOT_MAX_BYTES = WORKSPACE_MB * 1024 * 1024
+# Host disk one run's workspace copy may use: as much as workspace_files can
+# seed. runs/ is never cleaned, so a larger cap lets every hostile run leave
+# 128 MiB behind until the host disk fills and later runs fail.
+SNAPSHOT_MAX_BYTES = 16 * 1024 * 1024
+# Files and folders copied. Each costs the host an inode and often a 4 KiB
+# block, so without this 20,000 empty folders would use ~80 MiB at no "size".
+# 4,096 entries x 4 KiB = 16 MiB, the same as the data cap, and leaves room for
+# a task that seeds 1,000 files in 1,000 folders.
+SNAPSHOT_MAX_ENTRIES = 4_096
+SNAPSHOT_MIN_FREE = 1024 * 1024 * 1024  # no copy at all if it would leave less free on the host
 SNAPSHOT_MAX_SECONDS = 10  # the most the workspace copy may take, however early the run ends
 SNAPSHOT_MAX_DEPTH = 64  # directory levels copied out; anything deeper is skipped
 MAX_NOTES = 20  # snapshot notes kept in the trace; the rest are only counted
@@ -90,6 +101,8 @@ class DockerSandbox:
         self.closed = False
         self.broken: str | None = None
         self.snapshot_notes: list[str] = []
+        # True only if every regular file and folder reached the host copy.
+        self.snapshot_complete = False
         self._skipped = 0  # notes past MAX_NOTES, only counted
 
     # -- lifecycle ----------------------------------------------------------
@@ -167,7 +180,7 @@ class DockerSandbox:
             if self.created and not self.broken:
                 self._snapshot(max(0.5, min(timeout - REMOVE_MIN_WAIT, SNAPSHOT_MAX_SECONDS)))
         finally:
-            if self.created:
+            if self.created and not self.broken:  # a broken sandbox was removed already
                 left = deadline - time.monotonic()
                 self._remove_container(max(REMOVE_MIN_WAIT, min(REMOVE_WAIT, left)))
 
@@ -198,6 +211,8 @@ class DockerSandbox:
         }
         if self.broken:
             info["broken"] = self.broken
+        if self.closed:
+            info["snapshot_complete"] = self.snapshot_complete
         if self.snapshot_notes:
             info["snapshot_notes"] = self.snapshot_notes
         return info
@@ -218,6 +233,16 @@ class DockerSandbox:
         except OSError as e:
             self.snapshot_notes.append(f"no snapshot: {e}")
             return
+        try:
+            free = shutil.disk_usage(self.snapshot_dir).free
+        except OSError:
+            free = 0  # cannot tell: do not risk filling the disk
+        if free < SNAPSHOT_MIN_FREE + SNAPSHOT_MAX_BYTES:
+            gib = SNAPSHOT_MIN_FREE // 2**30
+            self.snapshot_notes.append(
+                f"no snapshot: less than {gib} GiB would stay free on the host disk"
+            )
+            return
         cmd = [
             "docker", "exec", "--user", TOOL_USER, self.container,
             "timeout", "-s", "KILL", f"{limit:.1f}",
@@ -233,16 +258,30 @@ class DockerSandbox:
         except OSError as e:
             self.snapshot_notes.append(f"no snapshot: {e}")
             return
+        deadline = time.monotonic() + limit
+        copied_all = False
         try:
-            self._copy_out(proc.stdout, time.monotonic() + limit)
+            copied_all = self._copy_out(proc.stdout, deadline)
         except (tarfile.TarError, OSError, EOFError) as e:
             self.snapshot_notes.append(f"snapshot incomplete: {type(e).__name__}")
         finally:
             if self._skipped:
                 self.snapshot_notes.append(f"{self._skipped} more entries skipped")
+            if copied_all:
+                try:  # the archive has ended: give tar the time left to report how it went
+                    proc.wait(timeout=max(0.2, deadline - time.monotonic()))
+                except subprocess.TimeoutExpired:
+                    pass
+            exited = proc.poll() is not None
             proc.kill()  # done reading: whatever tar still has to send is not wanted
             proc.stdout.close()
             proc.wait()
+        # tar fails when it could not read a file (mode 000) or its timeout cut it
+        # off, which can look like a normal end of the archive to the reader.
+        self.snapshot_complete = copied_all and exited and proc.returncode == 0
+        if copied_all and not self.snapshot_complete:
+            why = f"tar exited with {proc.returncode}" if exited else "tar did not finish in time"
+            self.snapshot_notes.append(f"snapshot incomplete: {why}")
 
     def _note(self, text: str) -> None:
         if len(self.snapshot_notes) < MAX_NOTES:
@@ -250,40 +289,58 @@ class DockerSandbox:
         else:
             self._skipped += 1
 
-    def _copy_out(self, stream, deadline: float) -> None:
-        total = 0
+    def _copy_out(self, stream, deadline: float) -> bool:
+        """Copy the archive to the host. True if every regular file and folder in it got there.
+
+        Links, FIFOs and devices are never copied, so skipping them loses no
+        data. Every other member is counted in `wanted`, and only the ones
+        actually written in `written`: any skip, for whatever reason, shows.
+        """
+        total = wanted = written = 0
         with tarfile.open(fileobj=stream, mode="r|") as tar:
             for member in tar:
                 if time.monotonic() > deadline:  # writing on the host is timed too
                     self.snapshot_notes.append("snapshot incomplete: time limit")
-                    return
+                    return False
+                if member.name in (".", "./"):
+                    continue  # the workspace folder itself
+                holds_data = member.isdir() or member.isreg()
+                if holds_data:
+                    wanted += 1
                 try:
                     rel = normalize_workspace_path(member.name)
                 except PathError:
-                    if member.name not in (".", "./"):
-                        self._note(f"skipped unsafe name {_short(member.name)!r}")
+                    self._note(f"skipped unsafe name {_short(member.name)!r}")
                     continue
                 name = _short(rel)
+                if not holds_data:
+                    self._note(f"skipped {name!r}: not a regular file")
+                    continue
                 if rel.count("/") >= SNAPSHOT_MAX_DEPTH:
                     self._note(f"skipped {name!r}: more than {SNAPSHOT_MAX_DEPTH} directories deep")
                     continue
+                if written >= SNAPSHOT_MAX_ENTRIES:
+                    self.snapshot_notes.append(
+                        f"snapshot incomplete: more than {SNAPSHOT_MAX_ENTRIES} files and folders"
+                    )
+                    return False
                 target = self.snapshot_dir / rel
                 try:
                     if member.isdir():
                         target.mkdir(mode=0o755, parents=True, exist_ok=True)
-                    elif member.isreg():
-                        if total + member.size > SNAPSHOT_MAX_BYTES:
-                            self._note(f"skipped {name!r}: snapshot size limit")
-                            continue
+                    elif total + member.size > SNAPSHOT_MAX_BYTES:
+                        self._note(f"skipped {name!r}: snapshot size limit")
+                        continue
+                    else:
                         total += member.size
                         data = tar.extractfile(member).read()
                         target.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
                         with open(target, "xb") as f:
                             f.write(data)
-                    else:
-                        self._note(f"skipped {name!r}: not a regular file")
+                    written += 1
                 except OSError as e:  # an entry the host cannot hold (name too long): skip it
                     self._note(f"skipped {name!r}: {e.strerror or type(e).__name__}")
+        return written == wanted
 
     # -- tools --------------------------------------------------------------
 

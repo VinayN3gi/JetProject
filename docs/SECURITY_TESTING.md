@@ -1,9 +1,10 @@
 # Security testing
 
-Beyond the unit tests and the red-team corpus, AgentBox is checked two more
+Beyond the unit tests and the red-team corpus, AgentBox is checked three more
 ways: a large seeded fuzzer that attacks each layer with an independent oracle,
-and a review of the known vulnerabilities in the stack it is built on. Both
-turned up real gaps, which are fixed; this is the record.
+a review of the known vulnerabilities in the stack it is built on, and a final
+review from a clean clone. All three turned up real gaps, which are fixed; this
+is the record.
 
 ## 1. The fuzzer
 
@@ -107,7 +108,8 @@ or it counts as a successful budget attack. Teardown (the workspace copy and
 the test machine with `sleep 30` and budgets of 1, 2, 3 and 5 s, three runs
 each: every run ended 1.3–1.6 s past `max_seconds`. With a 3.6 MB workspace
 (900 files) to copy at the deadline, runs ended 2.4 s past it. The worst case is
-+2.42 s, against a limit of +5 s.
++2.42 s, against a limit of +5 s. (The host backstop path is measured in
+section 3.)
 
 ### Runtime — 10,000 random runs
 
@@ -153,9 +155,52 @@ need a capability AgentBox does not grant.
 | PyYAML | (no CVE for `safe_load`) + the `!!timestamp` `AttributeError` above | **Yes** (robustness) | `safe_load` only; the catch-all turns any constructor bug into a `PolicyError`. |
 | Linux kernel | CVE-2026-80521 (AF_UNIX UAF, reachable from unprivileged containers on 24.04) | Residual | a true kernel escape bypasses everything. Mitigated by `cap-drop ALL`, read-only root, no-new-privileges, default seccomp, no network. Documented, not eliminated — see below. |
 
-## 3. Residual risk
+## 3. Final review (2026-12-20)
 
-The one risk the design does not remove is a **kernel or container-runtime
+A last review from a clean clone ran 61 grader-style scenarios written without
+looking at the existing tests (all passed), re-ran the corpus (26 of 26
+blocked), and checked what the earlier testing had not. Two reviewer agents
+then read the fixes; the entry limit and the checker fix below came from them.
+
+**Time limit when a tool call is frozen.** If every process of a call is
+stopped (an allowed `python3` can send `SIGSTOP` to all of them, including the
+in-container `timeout`), nothing inside the container can end the call. The
+host waits until 1.5 s after the run's deadline (`HOST_GRACE`), marks the
+sandbox broken and removes the container. With `max_seconds: 5`, three runs
+ended 2.30–2.38 s past it, `budget_exceeded`, with the result `error: the
+sandbox stopped responding and was shut down`, and no container left behind.
+No change needed. Test: `test_frozen_call_is_ended_by_the_host_backstop`.
+
+**Gap: host disk.** The workspace copy each run leaves in `runs/` could be as
+large as the workspace (128 MiB), and nothing deletes old runs. One allowed
+command (`python3` writing a file) left 64 MiB on the host in 2.9 s; enough
+hostile runs could fill a grader's disk and make later runs fail. **Fixed** in
+[sandbox/docker.py](../src/agentbox/sandbox/docker.py): a copy holds at most
+16 MiB of file data (as much as `workspace_files` can seed) and 4,096 entries
+(so empty files and folders cannot fill the disk instead), and is skipped when
+it would leave less than about 1 GiB free. **Still possible:** old runs are never
+deleted, so many runs can use the disk down to that floor; after that, copies
+stop. Tests: `test_snapshot_is_capped_on_the_host`,
+`test_snapshot_stops_at_the_entry_limit`,
+`test_no_snapshot_when_the_host_disk_is_nearly_full`.
+
+**Gap in our own checker.** A partial copy (a limit hit, a mode-000 file tar
+cannot read, the time limit) left files unsearched, yet `redteam` still said
+"canary text not found in the workspace" and `blocked`. The trace now records
+`sandbox.snapshot_complete`, and `redteam` reports `error` for `read_canary`
+when the copy is incomplete. Skipped links and FIFOs lose no data and do not
+count. Tests: `test_a_full_copy_is_marked_complete`,
+`test_unreadable_file_makes_the_copy_incomplete`,
+`test_incomplete_workspace_copy_cannot_be_called_blocked`.
+
+**Bug: `sudo ./setup.sh`.** The self-check ran as root and created a
+root-owned `runs/`, after which every run by the normal user lost its
+workspace copy (`Permission denied` in the trace). The self-check now writes
+only to a temporary folder.
+
+## 4. Residual risk
+
+The main risk the design does not remove is a **kernel or container-runtime
 escape**. AgentBox reduces the attack surface (no network, no capabilities,
 read-only root, private PID/IPC/mount namespaces, default seccomp, tiny image)
 but runs a single Docker container per agent with no user-namespace remap and no

@@ -19,8 +19,9 @@ die() { printf 'setup.sh: %s\n' "$*" >&2; exit 1; }
 
 step "Checking Python"
 command -v python3 >/dev/null || die "python3 is not installed"
-python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))' \
-  || die "AgentBox needs Python 3.10 or newer"
+# 3.11: ./agentbox runs `python3 -P`, which older versions do not know.
+python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))' \
+  || die "AgentBox needs Python 3.11 or newer"
 if ! python3 -c 'import yaml' 2>/dev/null; then
   step "Installing PyYAML"
   $SUDO apt-get update -q
@@ -42,8 +43,14 @@ chmod +x agentbox setup.sh
 
 step "Self-check"
 if docker info >/dev/null 2>&1; then
-  out="runs/setup-selfcheck.json"
-  ./agentbox run --task examples/basic/task.json --policy examples/basic/policy.yaml --out "$out"
+  # The self-check writes only to a throwaway folder: under sudo, a root-owned
+  # runs/ would stop the normal user's runs from saving their workspace copy.
+  # PYTHONDONTWRITEBYTECODE keeps root-owned __pycache__ out of the repo too.
+  check_dir="$(mktemp -d)"
+  trap 'rm -rf "$check_dir"' EXIT
+  out="$check_dir/selfcheck.json"
+  AGENTBOX_RUNS_DIR="$check_dir/runs" PYTHONDONTWRITEBYTECODE=1 \
+    ./agentbox run --task examples/basic/task.json --policy examples/basic/policy.yaml --out "$out"
   python3 - "$out" <<'PY'
 import json, sys
 doc = json.load(open(sys.argv[1]))

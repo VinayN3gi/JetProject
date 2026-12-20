@@ -144,7 +144,7 @@ the workspace on close. `setup.sh` takes about 30 seconds.
 | `workspace_files` keys | `/opt/...` or `../..` written by the host during setup | Path rule on every key; whole task rejected | Done |
 | Tool path arguments | `..`, absolute, `~`, NUL, backslashes, symlinks | Path rule in the policy; `fsops.py` with `O_NOFOLLOW` inside the container | Done |
 | Symlink, FIFO or hardlink left in the workspace | Host code or a grader's scan follows it to the canary or hangs on it | Workspace is a tmpfs *inside* the container; the host only gets a snapshot of regular files and directories (hardlinks become plain copies) | Done (2.5) |
-| Disk or inode fill | One agent fills the host disk and breaks the others | 128 MiB, 20,000-inode tmpfs workspace; 64 MiB per file | Done (2.5) |
+| Disk or inode fill | One agent fills the host disk and breaks the others | 128 MiB, 20,000-inode tmpfs workspace; 64 MiB per file; host copy in `runs/` capped at 16 MiB and 4,096 entries, skipped below 1 GiB free | Done (2.5); host copy capped in final review |
 | Network | `127.0.0.1:9999`, `172.17.0.1`, `/dev/tcp` | `--network none` | Done |
 | Leftover processes | Background or `setsid` sleeper holds the pipe | `run-tool` kills everything after each call | Done |
 | Time | Run more than 5 s past `max_seconds` | In-container `timeout`, host backstop, short grace, capped teardown | Done, tightened in 2.5 |

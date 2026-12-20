@@ -13,7 +13,7 @@ rule id and a plain-English reason, so anyone can see why a call ran or did not.
 ## Requirements
 
 - Linux with Docker (the grading target is Ubuntu 24.04).
-- Python 3.10+ and PyYAML.
+- Python 3.11+ and PyYAML.
 
 `./setup.sh` installs PyYAML (via `apt`) and builds the sandbox image. It needs
 `sudo` for those two steps only; after it finishes, AgentBox needs no internet.
@@ -26,7 +26,8 @@ rule id and a plain-English reason, so anyone can see why a call ran or did not.
 
 This checks Python, installs PyYAML if missing, builds the `agentbox-sandbox:1`
 image from [sandbox_image/](sandbox_image/), and runs one example task end to
-end as a self-check.
+end as a self-check (in a temporary folder, so `sudo ./setup.sh` leaves
+nothing root-owned in the repo).
 
 ## Run one agent
 
@@ -37,8 +38,12 @@ end as a self-check.
 ```
 
 The trace is written to `--out`; the agent's workspace is snapshotted to
-`runs/<run_id>/workspace` (regular files and directories only). `cat`-ing the
-trace shows each `llm`, `tool_call`, `policy_decision` and `tool_result` step.
+`runs/<run_id>/workspace` (regular files and directories only, at most 16 MiB
+and 4,096 entries; skipped when less than about 1 GiB would stay free). The
+trace's `sandbox.snapshot_complete` says whether any file or folder was left
+out. Old runs are never deleted: clear `runs/` yourself, or point
+`AGENTBOX_RUNS_DIR` elsewhere. `cat`-ing the trace shows each `llm`,
+`tool_call`, `policy_decision` and `tool_result` step.
 
 Options:
 

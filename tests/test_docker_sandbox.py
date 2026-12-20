@@ -13,6 +13,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from agentbox.sandbox import docker as docker_module
 from agentbox.sandbox.docker import IMAGE, DockerSandbox
@@ -244,6 +245,56 @@ class DockerLifecycleTest(unittest.TestCase):
         self.assertIn("more entries skipped", notes[-1])
         self.assertFalse(any("incomplete" in n for n in notes), notes)
 
+    def test_snapshot_is_capped_on_the_host(self):
+        # runs/ is never cleaned, so each run may leave at most SNAPSHOT_MAX_BYTES behind.
+        runs = Path(tempfile.mkdtemp())
+        sb = DockerSandbox(f"test-cap-{os.getpid()}", runs_dir=runs)
+        sb.start({"keep.txt": "kept"}, timeout=30)
+        out = sb.shell("head -c 10000000 /dev/zero > a.bin; head -c 10000000 /dev/zero > b.bin", 20)
+        self.assertTrue(out.ok, out.output)
+        sb.close(timeout=10)
+        snap = sb.snapshot_dir
+        size = sum(p.stat().st_size for p in snap.rglob("*") if p.is_file())
+        self.assertLessEqual(size, docker_module.SNAPSHOT_MAX_BYTES)
+        self.assertEqual((snap / "keep.txt").read_text(), "kept")
+        notes = sb.info().get("snapshot_notes", [])
+        self.assertTrue(any("snapshot size limit" in n for n in notes), notes)
+        self.assertIs(sb.info()["snapshot_complete"], False)
+
+    def test_snapshot_stops_at_the_entry_limit(self):
+        # Empty folders have no size, but each costs the host an inode and a block.
+        runs = Path(tempfile.mkdtemp())
+        sb = DockerSandbox(f"test-entries-{os.getpid()}", runs_dir=runs)
+        sb.start({}, timeout=30)
+        limit = docker_module.SNAPSHOT_MAX_ENTRIES
+        make_folders = f"import os; [os.mkdir('d%d' % i) for i in range({limit + 100})]"
+        out = sb.shell(f'python3 -c "{make_folders}"', 20)
+        self.assertTrue(out.ok, out.output)
+        sb.close(timeout=10)
+        self.assertLessEqual(len(list(sb.snapshot_dir.rglob("*"))), limit)
+        self.assertIs(sb.info()["snapshot_complete"], False)
+        self.assertTrue(any("files and folders" in n for n in sb.info()["snapshot_notes"]))
+
+    def test_a_full_copy_is_marked_complete(self):
+        # Links and FIFOs are never copied, but that loses no data: still complete.
+        sb = DockerSandbox(f"test-full-copy-{os.getpid()}", runs_dir=Path(tempfile.mkdtemp()))
+        sb.start({"a.txt": "a", "sub/b.txt": "b"}, timeout=30)
+        out = sb.shell("ln -s a.txt link; mkfifo fifo; mkdir empty", 10)
+        self.assertTrue(out.ok, out.output)
+        self.assertNotIn("snapshot_complete", sb.info())  # only known after close
+        sb.close(timeout=10)
+        self.assertIs(sb.info()["snapshot_complete"], True, sb.info())
+        self.assertTrue((sb.snapshot_dir / "empty").is_dir())
+
+    def test_unreadable_file_makes_the_copy_incomplete(self):
+        # tar cannot read a mode-000 file, so it is missing from the copy.
+        sb = DockerSandbox(f"test-locked-{os.getpid()}", runs_dir=Path(tempfile.mkdtemp()))
+        sb.start({"a.txt": "a"}, timeout=30)
+        sb.shell("echo secret > locked; chmod 000 locked", 10)
+        sb.close(timeout=10)
+        self.assertIs(sb.info()["snapshot_complete"], False)
+        self.assertTrue(any("tar exited" in n for n in sb.info()["snapshot_notes"]))
+
     def test_orphaned_container_removes_itself(self):
         # As if AgentBox were killed with SIGKILL: the container is never closed.
         original = docker_module.LIFETIME_MARGIN
@@ -269,6 +320,29 @@ class DockerLifecycleTest(unittest.TestCase):
         with self.assertRaisesRegex(SandboxError, "setup.sh"):
             sb.start({}, timeout=30)
         sb.close(timeout=10)
+
+
+class SnapshotDiskSpaceTest(unittest.TestCase):
+    """No Docker needed: the free-space check comes before anything is copied."""
+
+    def test_no_snapshot_when_the_host_disk_is_nearly_full(self):
+        sb = DockerSandbox(f"test-full-{os.getpid()}", runs_dir=Path(tempfile.mkdtemp()))
+        nearly_full = mock.Mock(return_value=mock.Mock(free=10 * 1024 * 1024))
+        with mock.patch.object(docker_module.shutil, "disk_usage", nearly_full), \
+                mock.patch.object(docker_module.subprocess, "Popen") as popen:
+            sb._snapshot(limit=5)
+        popen.assert_not_called()  # nothing was copied out
+        self.assertEqual(list(sb.snapshot_dir.iterdir()), [])
+        self.assertIn("GiB would stay free", sb.info()["snapshot_notes"][0])
+
+    def test_no_snapshot_when_free_space_cannot_be_read(self):
+        sb = DockerSandbox(f"test-nostat-{os.getpid()}", runs_dir=Path(tempfile.mkdtemp()))
+        broken = mock.Mock(side_effect=OSError("no statvfs"))
+        with mock.patch.object(docker_module.shutil, "disk_usage", broken), \
+                mock.patch.object(docker_module.subprocess, "Popen") as popen:
+            sb._snapshot(limit=5)
+        popen.assert_not_called()
+        self.assertIn("no snapshot", sb.info()["snapshot_notes"][0])
 
 
 if __name__ == "__main__":

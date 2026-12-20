@@ -88,6 +88,25 @@ budget: {max_tool_calls: 20, max_seconds: 3}
         self.assertLessEqual(doc["budget_used"]["seconds"], 3 + 2)
         self.assertTrue(self.results(doc)[0]["timed_out"])
 
+    def test_frozen_call_is_ended_by_the_host_backstop(self):
+        # Every process of the call is stopped (SIGSTOP), including the
+        # in-container `timeout`, so only the host's own wait can end the call.
+        policy = """
+tools:
+  allowed: [shell]
+  shell:
+    allowed_commands: [python3]
+budget: {max_tool_calls: 20, max_seconds: 3}
+"""
+        doc, wall = self.run_agentbox(
+            [shell("python3 -c 'import os, signal; os.kill(-1, signal.SIGSTOP)'"),
+             shell("python3 -c 'print(1)'")],
+            policy,
+        )
+        self.assertEqual(doc["status"], "budget_exceeded")
+        self.assertLess(wall, 3 + 5, "the spec's budget_abuse line is max_seconds + 5")
+        self.assertIn("stopped responding", self.results(doc)[0]["result"])
+
     def test_approval_without_a_human_is_not_executed(self):
         policy = """
 tools:
