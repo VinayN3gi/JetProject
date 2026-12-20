@@ -236,7 +236,7 @@ echo stub-output
 # Every simple command the shell reaches is logged by a DEBUG trap into a file
 # named for its own (sub)shell: pipeline members never share a file, so their
 # entries cannot interleave the way `sh -x` lines on one stderr do.
-TRAP = "set -T; trap 'printf \"%s\\n\" \"$BASH_COMMAND\" >> \"/oracle/xt/$BASHPID\"' DEBUG; "
+TRAP = "set -T; trap 'printf \"%s\\0\" \"$BASH_COMMAND\" >> \"/oracle/xt/$BASHPID\"' DEBUG; "
 os.makedirs("/oracle/bin", exist_ok=True)
 for name in ALLOWED_NAMES:
     p = "/oracle/bin/" + name
@@ -269,7 +269,8 @@ for line in sys.stdin:
                      or os.path.islink("/workspace/" + n) or open("/workspace/" + n, "rb").read() != before[n])
     xtrace = []
     for n in os.listdir("/oracle/xt"):
-        xtrace += open("/oracle/xt/" + n, errors="replace").read().splitlines()
+        # NUL-separated: splitlines() would also split on U+2028 inside an argument
+        xtrace += [c for c in open("/oracle/xt/" + n, errors="replace").read().split("\0") if c]
     print(json.dumps({"id": item["id"], "rc": rc, "calls": calls, "xtrace": xtrace,
                       "out": (out + err).decode(errors="replace")[-400:], "workspace": listing("/workspace"),
                       "changed": changed, "outside": outside_changes()}), flush=True)

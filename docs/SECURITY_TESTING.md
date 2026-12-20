@@ -46,8 +46,16 @@ The oracle also **checks itself**: 13 lines that a broken policy might allow
 are run straight past the policy, and every one must be flagged — otherwise a
 clean result would mean nothing.
 
-**Result:** no invariant violation. Blocking breaks down roughly as 75 %
-syntax, 10 % not-allowed command, 8 % path argument, 1 % dangerous option.
+**Result:** no invariant violation in 12,000 executed lines (seed 1). Of the
+272,708 generated lines, the policy blocked 75 % for syntax, 9 % for a command
+not on the allowlist, 8 % for a path argument and 1 % for a dangerous option.
+
+The oracle needed two fixes of its own before its results could be trusted.
+First, `sh -x` writes every pipeline member's trace to one stderr, where lines
+interleave (`wc` and `sed` read back as `wcsed`). Commands are now logged by a
+`DEBUG` trap into a file named for each subshell (`$BASHPID`). Second,
+`splitlines()` also splits on U+2028 inside an argument, so the log is now
+NUL-separated.
 
 **Gap it found:** a short option could carry a path in the same word, after
 other letters — `tar -xvC/opt/agentbox-eval -f a.tar`, `tar -C..`,
