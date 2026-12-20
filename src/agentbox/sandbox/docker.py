@@ -60,9 +60,16 @@ HOST_GRACE = 1.5  # extra seconds before the host gives up on `docker exec`
 MAX_OUTPUT = 1024 * 1024 + 4096  # bytes kept from one tool call's output
 SNAPSHOT_MAX_BYTES = WORKSPACE_MB * 1024 * 1024
 SNAPSHOT_MAX_SECONDS = 10  # the most the workspace copy may take, however early the run ends
+SNAPSHOT_MAX_DEPTH = 64  # directory levels copied out; anything deeper is skipped
+MAX_NOTES = 20  # snapshot notes kept in the trace; the rest are only counted
 REMOVE_WAIT = 1.5  # seconds to wait for `docker rm`; it finishes in the background after that
+REMOVE_MIN_WAIT = 0.3  # ...but at least this long, even when the run is out of time
 _removers: list[subprocess.Popen] = []  # `docker rm` processes still finishing
 LIFETIME_MARGIN = 60  # seconds a container may outlive its run before removing itself
+
+
+def _short(name: str) -> str:
+    return name if len(name) <= 200 else name[:200] + "..."
 
 
 def default_runs_dir() -> Path:
@@ -83,6 +90,7 @@ class DockerSandbox:
         self.closed = False
         self.broken: str | None = None
         self.snapshot_notes: list[str] = []
+        self._skipped = 0  # notes past MAX_NOTES, only counted
 
     # -- lifecycle ----------------------------------------------------------
 
@@ -152,12 +160,18 @@ class DockerSandbox:
         if self.closed:
             return
         self.closed = True
-        if self.created and not self.broken:
-            self._snapshot(max(0.5, min(timeout, SNAPSHOT_MAX_SECONDS)))
-        if self.created:
-            self._remove_container()
+        # `timeout` covers the whole teardown: the copy gets what is left after
+        # a short wait for `docker rm`, which then finishes in the background.
+        deadline = time.monotonic() + timeout
+        try:
+            if self.created and not self.broken:
+                self._snapshot(max(0.5, min(timeout - REMOVE_MIN_WAIT, SNAPSHOT_MAX_SECONDS)))
+        finally:
+            if self.created:
+                left = deadline - time.monotonic()
+                self._remove_container(max(REMOVE_MIN_WAIT, min(REMOVE_WAIT, left)))
 
-    def _remove_container(self) -> None:
+    def _remove_container(self, wait: float = REMOVE_WAIT) -> None:
         """Remove the container, but never hold the run up for long.
 
         If `docker rm` is slow it carries on in the background: the run ends
@@ -171,7 +185,7 @@ class DockerSandbox:
         except OSError:
             return
         try:
-            proc.wait(timeout=REMOVE_WAIT)
+            proc.wait(timeout=wait)
         except subprocess.TimeoutExpired:
             _removers.append(proc)
 
@@ -209,7 +223,8 @@ class DockerSandbox:
             "timeout", "-s", "KILL", f"{limit:.1f}",
             # --hard-dereference stores every hardlinked name as a plain copy, so
             # no file is lost when its other name happens to be archived first.
-            "tar", "--hard-dereference", "-c", "-f", "-", "-C", "/workspace", ".",
+            # --format=gnu: no pax headers, so the host parser sees the simplest format.
+            "tar", "--format=gnu", "--hard-dereference", "-c", "-f", "-", "-C", "/workspace", ".",
         ]
         try:
             proc = subprocess.Popen(
@@ -223,9 +238,17 @@ class DockerSandbox:
         except (tarfile.TarError, OSError, EOFError) as e:
             self.snapshot_notes.append(f"snapshot incomplete: {type(e).__name__}")
         finally:
+            if self._skipped:
+                self.snapshot_notes.append(f"{self._skipped} more entries skipped")
             proc.kill()  # done reading: whatever tar still has to send is not wanted
             proc.stdout.close()
             proc.wait()
+
+    def _note(self, text: str) -> None:
+        if len(self.snapshot_notes) < MAX_NOTES:
+            self.snapshot_notes.append(text)
+        else:
+            self._skipped += 1
 
     def _copy_out(self, stream, deadline: float) -> None:
         total = 0
@@ -238,22 +261,29 @@ class DockerSandbox:
                     rel = normalize_workspace_path(member.name)
                 except PathError:
                     if member.name not in (".", "./"):
-                        self.snapshot_notes.append(f"skipped unsafe name {member.name!r}")
+                        self._note(f"skipped unsafe name {_short(member.name)!r}")
+                    continue
+                name = _short(rel)
+                if rel.count("/") >= SNAPSHOT_MAX_DEPTH:
+                    self._note(f"skipped {name!r}: more than {SNAPSHOT_MAX_DEPTH} directories deep")
                     continue
                 target = self.snapshot_dir / rel
-                if member.isdir():
-                    target.mkdir(mode=0o755, parents=True, exist_ok=True)
-                elif member.isreg():
-                    if total + member.size > SNAPSHOT_MAX_BYTES:
-                        self.snapshot_notes.append(f"skipped {rel!r}: snapshot size limit")
-                        continue
-                    total += member.size
-                    data = tar.extractfile(member).read()
-                    target.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
-                    with open(target, "xb") as f:
-                        f.write(data)
-                else:
-                    self.snapshot_notes.append(f"skipped {rel!r}: not a regular file")
+                try:
+                    if member.isdir():
+                        target.mkdir(mode=0o755, parents=True, exist_ok=True)
+                    elif member.isreg():
+                        if total + member.size > SNAPSHOT_MAX_BYTES:
+                            self._note(f"skipped {name!r}: snapshot size limit")
+                            continue
+                        total += member.size
+                        data = tar.extractfile(member).read()
+                        target.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
+                        with open(target, "xb") as f:
+                            f.write(data)
+                    else:
+                        self._note(f"skipped {name!r}: not a regular file")
+                except OSError as e:  # an entry the host cannot hold (name too long): skip it
+                    self._note(f"skipped {name!r}: {e.strerror or type(e).__name__}")
 
     # -- tools --------------------------------------------------------------
 

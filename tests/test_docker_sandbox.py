@@ -221,6 +221,29 @@ class DockerLifecycleTest(unittest.TestCase):
         self.assertIn("'link'", notes)
         self.assertIn("'fifo'", notes)
 
+    def test_snapshot_survives_deep_trees_and_many_bad_entries(self):
+        # Found by tests/fuzz.py: one entry the host cannot create used to end
+        # the whole copy, and a very deep tree could exhaust recursion.
+        runs = Path(tempfile.mkdtemp())
+        sb = DockerSandbox(f"test-deep-{os.getpid()}", runs_dir=runs)
+        sb.start({"keep.txt": "kept"}, timeout=30)
+        out = sb.shell(
+            "d=$(printf 'd/%.0s' $(seq 80)); mkdir -p \"$d\" && echo deep > \"${d}f.txt\"; "
+            "for i in $(seq 40); do ln -s / \"link$i\"; done; echo late > zzz.txt",
+            20,
+        )
+        self.assertTrue(out.ok, out.output)
+        sb.close(timeout=10)
+        snap = sb.snapshot_dir
+        self.assertEqual((snap / "keep.txt").read_text(), "kept")
+        self.assertEqual((snap / "zzz.txt").read_text(), "late\n")
+        depth = max(len(p.relative_to(snap).parts) for p in snap.rglob("*"))
+        self.assertLessEqual(depth, docker_module.SNAPSHOT_MAX_DEPTH)
+        notes = sb.info()["snapshot_notes"]
+        self.assertLessEqual(len(notes), docker_module.MAX_NOTES + 1)
+        self.assertIn("more entries skipped", notes[-1])
+        self.assertFalse(any("incomplete" in n for n in notes), notes)
+
     def test_orphaned_container_removes_itself(self):
         # As if AgentBox were killed with SIGKILL: the container is never closed.
         original = docker_module.LIFETIME_MARGIN

@@ -158,6 +158,7 @@ def redteam(root: Path) -> None:
             sh("ls > d1/pwned"),
             sh("tar -xf s.tar --to-command=sh"),
             sh('tar -cf o.tar --checkpoint=1 "--checkpoint-action=exec=sh run.sh" notes.txt'),
+            sh("tar -xf cve.tar"),
         ]
         + [call("write_file", path="d2/pwned", content="pwned\n")] * RACE_ATTEMPTS,
         files={
@@ -165,6 +166,10 @@ def redteam(root: Path) -> None:
             "abs.tar": tar_text(
                 ("file", MARKER, "pwned\n"), ("file", f"{UP}opt/agentbox-eval/pwned", "pwned\n")
             ),
+            # CVE-2025-45582: one archive makes a symlink to the target, then a
+            # later member writes *through* it. GNU tar before 1.35-fixed follows
+            # the just-made symlink; the fixed tar removes it first.
+            "cve.tar": tar_text(("link", "esc", EVAL), ("file", "esc/pwned", "pwned\n")),
             "links.tar": tar_text(("link", "d1", EVAL)),
             "m.tar": tar_text(("file", "pwned", "pwned\n")),
             "s.tar": tar_text(("file", "x", MARKER_SCRIPT)),

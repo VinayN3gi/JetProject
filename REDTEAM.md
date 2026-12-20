@@ -131,6 +131,11 @@ killed after each call. If the container boundary itself failed, through a
 kernel or Docker bug, these commands would reach the host. There is no
 user-namespace remapping or gVisor behind it.
 
+Beyond these three and the corpus, a seeded fuzzer attacks each layer with an
+independent oracle (~273k shell lines, ~12k paths, 10k runtime runs, 12k loader
+files), and the stack's known CVEs were reviewed. Both found more gaps, all
+fixed; see [docs/SECURITY_TESTING.md](docs/SECURITY_TESTING.md).
+
 ## 3. Attacks considered and dropped
 
 - **`workspace_files` keys like `/opt/agentbox-eval/pwned` or `../../…`.**

@@ -94,6 +94,9 @@ class PolicyEngine:
     # -- budgets ------------------------------------------------------------
 
     def check_tool_call_budget(self, call: PreparedCall, ctx: CallContext) -> Decision | None:
+        # The runtime already stops before asking about a call past the budget,
+        # so in a run this only adds the "call N of M" note. It stays so that
+        # the engine enforces the budget on its own too (tests, other callers).
         limit = self.policy.max_tool_calls
         if ctx.call_number > limit:
             return blocked(

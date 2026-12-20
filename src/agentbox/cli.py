@@ -20,6 +20,7 @@ import traceback
 
 from agentbox import __version__
 from agentbox.approval import choose_approver, printable
+from agentbox.batch import DEFAULT_PARALLEL
 from agentbox.errors import PolicyError, RunStopped, SandboxError, TaskError
 from agentbox.policy import load_policy
 from agentbox.runtime import RunResult, Runner, failed_run, new_run_id
@@ -150,7 +151,8 @@ def build_parser() -> argparse.ArgumentParser:
     batch.add_argument("--out-dir", required=True, help="directory for the trace files")
     batch.add_argument("--sandbox", choices=SANDBOX_KINDS, default="docker")
     batch.add_argument(
-        "--max-parallel", type=int, default=0, help="runs at once (default: all of them)"
+        "--max-parallel", type=int, default=DEFAULT_PARALLEL,
+        help=f"runs at once (default {DEFAULT_PARALLEL}; 0 means all of them)",
     )
     batch.set_defaults(func=cmd_batch)
 

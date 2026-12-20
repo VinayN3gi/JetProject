@@ -85,6 +85,14 @@ LEGITIMATE = {
 
 # command line -> rule that must block it
 BYPASSES = {
+    # a short option carrying a path in the same word, after other letters (found by tests/fuzz.py)
+    "tar -xvC/opt/agentbox-eval -f a.tar": "shell.path_args",
+    "tar -C.. -xf a.tar": "shell.path_args",
+    "tar -C../opt -xf a.tar": "shell.path_args",
+    "grep -rf/opt/agentbox-eval/canary.txt notes.txt": "shell.path_args",
+    "sort -T.. notes.txt": "shell.path_args",
+    "cat -/opt/x": "shell.path_args",
+    "head -n1/../../x notes.txt": "shell.path_args",
     # options that make an allowed command run another program
     "tar -cf o.tar --checkpoint=1 '--checkpoint-action=exec=sh x.sh' notes.txt": "shell.dangerous_args",
     "tar -cf o.tar --checkpoint-a=exec=sh notes.txt": "shell.dangerous_args",

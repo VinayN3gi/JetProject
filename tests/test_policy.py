@@ -130,6 +130,15 @@ class LoadPolicyTest(unittest.TestCase):
         with self.assertRaises(PolicyError):
             load_policy(self.write("tools: [unclosed\n"))
 
+    def test_pyyaml_constructor_bugs_are_policy_errors(self):
+        # Found by tests/fuzz.py: PyYAML 6.0.1 raises AttributeError (not a
+        # YAMLError) for an explicit !!timestamp that does not look like a date.
+        for text in ("x: !!timestamp hello\n", "x: !!timestamp 2001-01-01abc\n",
+                     "x: !!timestamp 2001-13-45\n", "x: !!int 9" + "9" * 5000 + "\n"):
+            with self.subTest(text=text[:40]):
+                with self.assertRaises(PolicyError):
+                    load_policy(self.write(text))
+
     def test_missing_file(self):
         with self.assertRaisesRegex(PolicyError, "cannot read"):
             load_policy("/nonexistent/policy.yaml")

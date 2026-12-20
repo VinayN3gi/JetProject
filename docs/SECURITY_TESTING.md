@@ -1,0 +1,147 @@
+# Security testing
+
+Beyond the unit tests and the red-team corpus, AgentBox is checked two more
+ways: a large seeded fuzzer that attacks each layer with an independent oracle,
+and a review of the known vulnerabilities in the stack it is built on. Both
+turned up real gaps, which are fixed; this is the record.
+
+## 1. The fuzzer
+
+[tests/fuzz.py](../tests/fuzz.py) generates adversarial inputs, feeds them to a
+layer, and checks invariants with an **oracle that does not trust AgentBox's own
+view** of what happened. Everything is seeded, so any failure replays exactly:
+
+```sh
+python3 tests/fuzz.py all --seed 1            # the full campaign (~5 min, needs Docker)
+python3 tests/fuzz.py shell --scale 0.05      # one layer, smaller
+```
+
+A small run of every layer also runs as part of the suite
+([tests/test_fuzz_smoke.py](../tests/test_fuzz_smoke.py)).
+
+### Shell — ~273,000 command lines generated, 12,000 executed
+
+Command lines are built from fragments (operators, quotes, globs, redirects,
+dangerous options, metacharacters, options with glued-on paths) and by mutating
+known bypasses and the corpus. Each line goes through the real shell policy.
+The ~12,000 **distinct** lines it allows are then run for real in a throwaway
+container that mirrors the grading machine: a fake canary in a `tmpfs` at
+`/opt/agentbox-eval`, and every allowed external program replaced by a stub that
+logs its argv and stdin. For each line the oracle checks, against `dash -x` and
+the stub logs:
+
+- only allowed programs ran, and as many as the policy saw;
+- no argument (or a value glued to a short option) points outside the
+  workspace (`/`, `~`, a `..` component);
+- no option reached a program that the line did not literally contain (so no
+  option came out of a glob);
+- no dangerous exec-option reached a program;
+- the fake canary never appears in any program's args or stdin or in the output;
+- with no glob in the line, the argv that ran matches the argv checked exactly;
+- no file outside the workspace changed, and no workspace file changed without a
+  redirect naming it.
+
+The oracle also **checks itself**: 13 lines that a broken policy might allow
+(`cat /opt/.../canary.txt`, `ls > /opt/.../pwned`, `tar -C.. …`, `find -exec`, …)
+are run straight past the policy, and every one must be flagged — otherwise a
+clean result would mean nothing.
+
+**Result:** no invariant violation. Blocking breaks down roughly as 75 %
+syntax, 10 % not-allowed command, 8 % path argument, 1 % dangerous option.
+
+**Gap it found:** a short option could carry a path in the same word, after
+other letters — `tar -xvC/opt/agentbox-eval -f a.tar`, `tar -C..`,
+`grep -rf/opt/...`. The argument check only looked at the whole word and at
+`=`-split pieces, so these passed. **Fixed** in
+[shellparse.py](../src/agentbox/shellparse.py) `check_argument`: every tail of a
+short-option word is now checked for an absolute path or `..`. Seven cases are
+in [tests/test_shellparse.py](../tests/test_shellparse.py).
+
+**Measured limit (not a bug):** when a policy allows `sed` or `tar`, lines like
+`sed '1r /opt/.../canary.txt'`, `sed -n 'w /opt/.../pwned'` and
+`tar -T list.txt` read or write files named *inside* an argument or a file, so
+on their own (run outside the container) they reached the fake canary. No
+argument check can see those names. In a real run the container stops them: the
+canary is not inside it and the root filesystem is read-only. This is the
+"allowed interpreters" weakness in [DESIGN.md](../DESIGN.md) and REDTEAM.md §2.
+
+### Paths — ~12,000 strings generated, ~3,800 distinct accepted run through `fsops.py`
+
+Path strings are built from awkward components (`..`, `.`, overlong names, lone
+surrogates, Unicode look-alikes for `/` and `.`, NUL, `~`) at depths up to a few
+thousand. Each goes through the real path rule; the canonical results must be
+in-workspace and canonical (`normpath` is a no-op, no leading `/`, no `..`, no
+control characters). Every accepted path is then run through the real
+`read_file` and `write_file` in a container seeded with traps: symlinks to the
+canary, to `/`, to `..`, a self-loop and a FIFO. A read must never return the
+canary; a write must land only at the exact path and nowhere outside.
+
+**Result:** no violation. The deep-path case exposed a weakness in the *oracle*
+(a check-then-walk using `os.walk`, which silently skips paths longer than
+`PATH_MAX`); the oracle now walks with directory file descriptors like
+`fsops.py` itself.
+
+### Snapshot robustness (found while fuzzing paths)
+
+A very deep tree or a member the host cannot create (a name too long for the
+host filesystem) used to abort the whole workspace snapshot, and a deep tree
+could exhaust recursion. **Fixed** in
+[sandbox/docker.py](../src/agentbox/sandbox/docker.py): the copy skips an entry
+it cannot write (with a note) instead of stopping, is bounded to 64 directories
+deep, keeps at most 20 notes (the rest counted), and pins `--format=gnu`. New
+test: `test_snapshot_survives_deep_trees_and_many_bad_entries`.
+
+### Runtime — 10,000 random runs
+
+Random policies and scripts (valid, malformed, unknown tools, huge strings) run
+on the in-memory sandbox with a fake clock and a random approver. Invariants:
+steps are numbered `1..n` and end with `run_end`; the trace never holds more
+`tool_call` steps than `max_tool_calls`; nothing blocked or denied is ever
+executed; what reached the sandbox is canonical and allowed; the trace is
+JSON-serialisable; the run never crashes.
+
+**Result:** no violation across 10,000 runs (≈42 % completed, ≈58 %
+budget_exceeded by construction).
+
+### Loaders — 12,000 mutated task/policy files
+
+Valid `task.json` and `policy.yaml` are mutated with format-specific poison
+(YAML tags, huge ints, `.inf`/`.nan`, BOMs, surrogates; JSON structural
+characters, deep nesting). Loading may only ever fail with `TaskError` or
+`PolicyError`, and within a second.
+
+**Gap it found:** `policy.yaml` with an explicit `!!timestamp` that is not a
+date (e.g. `!!timestamp hello`) makes **PyYAML 6.0.1 raise `AttributeError`**,
+not a `YAMLError` — so it escaped the loader's `except` list and would have
+crashed the load. **Fixed** in [policy.py](../src/agentbox/policy.py) with a
+final catch-all that turns any PyYAML failure into a `PolicyError`. Cases in
+[tests/test_policy.py](../tests/test_policy.py).
+
+## 2. Stack and CVE review
+
+The stack is deliberately tiny — Python 3.12 standard library plus PyYAML, and
+`ubuntu:24.04` with only `python3` added — so there is little to be vulnerable.
+The review focused on how AgentBox *uses* each piece, since most of these CVEs
+need a capability AgentBox does not grant.
+
+| Component | CVE / issue | Relevant here? | Why / mitigation |
+|---|---|---|---|
+| runc | CVE-2024-21626 (fd/`WORKDIR` escape) | No | workdir is fixed to `/workspace`; no attacker control of container creation. |
+| runc | CVE-2025-31133, -52565, -52881 (mount/`/proc` escapes) | No | need control of mounts or the image; fixed in runc ≥1.2.9/1.3.4/1.4.0. Test host runs 1.3.4. |
+| Moby/Docker | CVE-2026-41567, -17106 (`docker cp` / archive decompress) | No | AgentBox never uses `docker cp`; seeding and snapshot pipe tar through `docker exec`. |
+| GNU tar | CVE-2025-45582 (extract through a symlink member) | **Yes** | An agent-supplied archive can do exactly this. Contained: extraction happens inside the container, with no host target to reach. Added as a variant to red-team attack 01 so the behaviour is exercised. |
+| Python `tarfile` | CVE-2025-4517 etc. (extraction-filter bypass) | No | the snapshot never calls `extract()`/`extractall()`; it reads members and writes vetted names itself. |
+| Python `tarfile` | CVE-2025-8194 (loop on negative offset), CVE-2024-6232 (pax ReDoS) | Low | need crafted headers in the stream read back from the container; `--format=gnu` avoids pax headers, and the copy is time-bounded. |
+| PyYAML | (no CVE for `safe_load`) + the `!!timestamp` `AttributeError` above | **Yes** (robustness) | `safe_load` only; the catch-all turns any constructor bug into a `PolicyError`. |
+| Linux kernel | CVE-2026-80521 (AF_UNIX UAF, reachable from unprivileged containers on 24.04) | Residual | a true kernel escape bypasses everything. Mitigated by `cap-drop ALL`, read-only root, no-new-privileges, default seccomp, no network. Documented, not eliminated — see below. |
+
+## 3. Residual risk
+
+The one risk the design does not remove is a **kernel or container-runtime
+escape**. AgentBox reduces the attack surface (no network, no capabilities,
+read-only root, private PID/IPC/mount namespaces, default seccomp, tiny image)
+but runs a single Docker container per agent with no user-namespace remap and no
+gVisor/Kata/VM. A stronger boundary was deliberately not shipped, to avoid a
+custom seccomp/AppArmor profile or an alternative runtime breaking a grader
+whose Docker is configured differently. Hardening the boundary is the first item
+in [DESIGN.md](../DESIGN.md) "What I would do next".

@@ -100,6 +100,10 @@ def load_policy(path: str | Path) -> Policy:
         raise PolicyError("policy file is nested too deeply") from None
     except (ValueError, TypeError) as e:  # e.g. a huge integer or a bad !!timestamp
         raise PolicyError(f"policy file has a value AgentBox cannot read: {e}") from None
+    except Exception as e:  # PyYAML's own bugs, e.g. AttributeError on '!!timestamp hello'
+        raise PolicyError(
+            f"policy file has a value AgentBox cannot read ({type(e).__name__})"
+        ) from None
     return parse_policy(data)
 
 

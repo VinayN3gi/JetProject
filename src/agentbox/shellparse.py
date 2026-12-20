@@ -21,7 +21,6 @@ pipelines, `&&`/`||`/`;`, quoting, `*`/`?` globs, and `>`, `>>`, `<`, `2>`,
 `2>>`, `2>&1` redirects to workspace files (or /dev/null).
 """
 
-import re
 import shlex
 from dataclasses import dataclass, field
 
@@ -307,10 +306,17 @@ def check_argument(word: Word) -> None:
             "shell.dangerous_args",
             f"option {text!r} cannot contain an unquoted glob: it could expand to another option",
         )
-    if re.match(r"^-[A-Za-z]/", text):
-        raise ShellError(
-            "shell.path_args", f"argument {text!r} attaches an absolute path to an option"
-        )
+    if text.startswith("-") and not text.startswith("--"):
+        # A short option can carry its value in the same word, after any
+        # number of other letters: 'tar -xvC/opt', 'tar -C..', 'grep -rf/x'.
+        # Any tail of the word may be such a value, so check every tail.
+        for i in range(1, len(text)):
+            value = text[i:]
+            if value.startswith("/") or ".." in value.split("/"):
+                raise ShellError(
+                    "shell.path_args",
+                    f"option {text!r} carries the path {value!r}, which is outside the workspace",
+                )
     # A glob on a component starting with '.' (like '.*') can match '..'.
     component: Word = []
     for ch, glob in word + [("/", False)]:

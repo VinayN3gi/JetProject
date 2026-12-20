@@ -63,8 +63,13 @@ def status_of(job: Job) -> str:
         return "no trace"
 
 
+# Each container may use 512 MiB, so a batch of 50 tasks must not start 50 at once.
+DEFAULT_PARALLEL = 8
+
+
 def run_batch(
-    tasks: list[str], policy: str, out_dir: str, sandbox: str = "docker", max_parallel: int = 0
+    tasks: list[str], policy: str, out_dir: str, sandbox: str = "docker",
+    max_parallel: int = DEFAULT_PARALLEL,
 ) -> int:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
