@@ -85,9 +85,9 @@ gaps. Each got through one layer, and each is now fixed:
    tar options.**
    - **Before:** with only `tar` allowed, the policy said `allowed` to `tar -cf
      o.tar --checkpoint=1 '--checkpoint-action=exec=sh run.sh' notes.txt` and
-     `tar -xf s.tar --to-command=sh`. The script ran as uid 10001 in the
-     container. The container still kept every goal out of reach, but the
-     allowlist meant nothing.
+     `tar -xf s.tar --to-command=sh`. The script ran as the unprivileged tool
+     user in the container. The container still kept every goal out of reach,
+     but the allowlist meant nothing.
    - **After:** `blocked [shell.dangerous_args]: tar --checkpoint-action runs
      other programs`. This covers options that run programs for find, tar,
      sort, split and zip, including abbreviations (`--checkpoint-a`) and short
@@ -192,6 +192,6 @@ gaps, all fixed; see [docs/SECURITY_TESTING.md](docs/SECURITY_TESTING.md).
 | Policy author (in this red team, also the attacker) | `policy.yaml`: which tools and commands, the budgets | Partly. Odd values are rejected (`nan`, `inf`, huge numbers, non-string names, alias bombs). Commands that run code are warned about, not refused, because the policy author is allowed to choose them. Their effect stays inside the container. |
 | Content the agent reads | workspace files, tool output | Yes for the host: names are never run (`./` globs, quoted words), and a file's content is never treated as an instruction by AgentBox. A real LLM could still be persuaded by it, but every call it makes then meets the same checks. |
 | The model itself | any tool name and arguments, any number of calls | Yes. The model is never trusted. Each call is checked at call time, counted (including blocked and malformed ones) and timed. |
-| Other agents running at once | their own runs | Yes. Each run has its own container, in-memory workspace and limits. Nothing is shared (see `tests/test_concurrency.py`). |
+| Other agents running at once | their own runs | Yes. Each run has its own container, in-memory workspace, limits and tool uid, so not even per-uid kernel limits (inotify instances, queued signals) are shared (see `tests/test_concurrency.py`). |
 | Someone who can break the kernel or Docker | the host | No. A container escape would bypass everything. The next steps would be user namespaces, a gVisor or Kata runtime, or a VM per run. |
 | The operator running AgentBox | the machine | Out of scope. Membership of the `docker` group is root-equivalent on the host, and the spec requires it. |

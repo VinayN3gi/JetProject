@@ -49,7 +49,7 @@ class DockerSandboxTest(unittest.TestCase):
         out = self.sb.write_file("new/dir/file.txt", "content ü", 10)
         self.assertTrue(out.ok, out.output)
         self.assertEqual(self.sb.read_file("new/dir/file.txt", 10).output, "content ü")
-        self.assertEqual(self.sh("stat -c %u new/dir/file.txt").output, "10001\n")
+        self.assertEqual(self.sh("stat -c %u new/dir/file.txt").output, f"{self.sb.uid}\n")
 
     def test_missing_file_is_an_error(self):
         out = self.sb.read_file("nope.txt", 10)
@@ -69,7 +69,7 @@ class DockerSandboxTest(unittest.TestCase):
 
     def test_no_capabilities_and_not_root(self):
         out = self.sh("id -u; grep CapEff /proc/self/status").output
-        self.assertTrue(out.startswith("10001\n"))
+        self.assertTrue(out.startswith(f"{self.sb.uid}\n"))
         self.assertIn("0000000000000000", out)
 
     def test_host_files_are_not_visible(self):
@@ -310,6 +310,23 @@ class DockerLifecycleTest(unittest.TestCase):
             time.sleep(0.5)
         self.assertFalse(self.container_exists(sb.container))
 
+    def test_interrupted_start_leaves_no_container(self):
+        # A stop signal arrives while `docker run` is going: the client is killed,
+        # but the daemon has already created the container.
+        from agentbox.errors import RunStopped
+
+        sb = DockerSandbox(f"test-cut-{os.getpid()}", runs_dir=Path(tempfile.mkdtemp()))
+        real = sb._docker
+
+        def run_then_stop(args, timeout):
+            real(args, timeout)
+            raise RunStopped("stopped by signal SIGTERM")
+
+        with mock.patch.object(sb, "_docker", run_then_stop):
+            with self.assertRaises(RunStopped):
+                sb.start({}, timeout=30)
+        self.assertFalse(self.container_exists(sb.container))
+
     def test_missing_image_is_a_clear_error(self):
         from agentbox.errors import SandboxError
 
@@ -320,6 +337,16 @@ class DockerLifecycleTest(unittest.TestCase):
         with self.assertRaisesRegex(SandboxError, "setup.sh"):
             sb.start({}, timeout=30)
         sb.close(timeout=10)
+
+
+class ToolUidTest(unittest.TestCase):
+    def test_each_run_gets_its_own_uid(self):
+        # No two agents share per-uid kernel limits (inotify, queued signals).
+        uids = {DockerSandbox(f"test-uid-{i}").uid for i in range(20)}
+        self.assertEqual(len(uids), 20)
+        for uid in uids:
+            self.assertGreaterEqual(uid, docker_module.TOOL_UID_MIN)
+            self.assertLess(uid, 2**31 - 1)  # the largest uid Docker accepts
 
 
 class SnapshotDiskSpaceTest(unittest.TestCase):

@@ -23,9 +23,11 @@ and kills anything the command left running:
     read_file / write_file -> /opt/agentbox/fsops.py   (never follows symlinks)
     shell                  -> sh -c COMMAND
 
-Two users: the keep-alive process runs as `nobody`, tool calls as uid 10001.
-The agent's cleanup (`kill -9 -1`) can kill its own processes but never the
-container itself.
+Two users: the keep-alive process runs as `nobody`, tool calls as a uid picked
+at random for this run. The agent's cleanup (`kill -9 -1`) can kill its own
+processes but never the container itself. The kernel counts some limits per
+uid on the whole machine (inotify instances, queued signals), so a uid of its
+own also keeps one agent from using up another agent's share.
 
 Because the workspace is never shared with the host while the agent runs,
 nothing the agent creates (a symlink to the canary, a FIFO, a hardlink) can
@@ -38,6 +40,7 @@ complete, so nobody mistakes a partial copy for the whole workspace.
 
 import io
 import os
+import secrets
 import shutil
 import subprocess
 import tarfile
@@ -54,7 +57,10 @@ IMAGE = "agentbox-sandbox:1"  # built by ./setup.sh from sandbox_image/
 FSOPS = "/opt/agentbox/fsops.py"
 RUN_TOOL = "/opt/agentbox/run-tool"
 
-TOOL_USER = "10001:10001"  # runs every tool call
+# Each run's tools get their own uid from this range: far above any real user
+# on the host, and below 2**31 - 1, the largest uid Docker accepts.
+TOOL_UID_MIN = 1_000_000_000
+TOOL_UID_COUNT = 1_000_000_000
 KEEPALIVE_USER = "65534:65534"  # nobody:nogroup, runs the container's sleep
 WORKSPACE_MB = 128
 MIN_TIMEOUT = 0.1  # never pass 0 to `timeout`: 0 means "no limit"
@@ -75,6 +81,7 @@ SNAPSHOT_MAX_DEPTH = 64  # directory levels copied out; anything deeper is skipp
 MAX_NOTES = 20  # snapshot notes kept in the trace; the rest are only counted
 REMOVE_WAIT = 1.5  # seconds to wait for `docker rm`; it finishes in the background after that
 REMOVE_MIN_WAIT = 0.3  # ...but at least this long, even when the run is out of time
+DISCARD_RETRY = 0.5  # seconds between the two removals of a half-started container
 _removers: list[subprocess.Popen] = []  # `docker rm` processes still finishing
 LIFETIME_MARGIN = 60  # seconds a container may outlive its run before removing itself
 
@@ -96,6 +103,8 @@ class DockerSandbox:
     def __init__(self, run_id: str, runs_dir: Path | None = None, image: str = IMAGE):
         self.image = image
         self.container = f"agentbox-{run_id}"
+        self.uid = TOOL_UID_MIN + secrets.randbelow(TOOL_UID_COUNT)  # runs every tool call
+        self.user = f"{self.uid}:{self.uid}"
         self.snapshot_dir = (runs_dir or default_runs_dir()) / run_id / "workspace"
         self.created = False
         self.closed = False
@@ -111,8 +120,13 @@ class DockerSandbox:
         if shutil.which("docker") is None:
             raise SandboxError("docker is not installed or not on PATH")
         lifetime = int(max(timeout, 0)) + LIFETIME_MARGIN
-        proc = self._docker(self._run_args(lifetime), timeout=max(timeout, 0) + HOST_GRACE)
+        try:
+            proc = self._docker(self._run_args(lifetime), timeout=max(timeout, 0) + HOST_GRACE)
+        except BaseException:  # a stop signal or a timeout cut `docker run` short
+            self._discard()
+            raise
         if proc.returncode != 0:
+            self._discard()
             message = proc.stdout.strip() or "docker run failed"
             if "No such image" in message or "pull access denied" in message:
                 message = f"sandbox image {self.image} is missing; run ./setup.sh"
@@ -135,7 +149,7 @@ class DockerSandbox:
             "--tmpfs", "/tmp:rw,nosuid,nodev,noexec,size=64m",
             "--tmpfs", (
                 f"/workspace:rw,nosuid,nodev,noexec,size={WORKSPACE_MB}m,"
-                "nr_inodes=20000,mode=0700,uid=10001,gid=10001"
+                f"nr_inodes=20000,mode=0700,uid={self.uid},gid={self.uid}"
             ),
             "--workdir", "/workspace",
             "--cap-drop", "ALL",
@@ -184,6 +198,19 @@ class DockerSandbox:
                 left = deadline - time.monotonic()
                 self._remove_container(max(REMOVE_MIN_WAIT, min(REMOVE_WAIT, left)))
 
+    def _discard(self) -> None:
+        """Remove the container after a `docker run` that did not finish cleanly.
+
+        Killing the docker client does not stop the daemon, which may still
+        create (and even start) the container, and a container that was never
+        started is not removed by --rm. The name belongs to this run only, so
+        removing it is safe; a second try catches a container the daemon
+        finished creating after the first one.
+        """
+        self._remove_container()
+        time.sleep(DISCARD_RETRY)
+        self._remove_container()
+
     def _remove_container(self, wait: float = REMOVE_WAIT) -> None:
         """Remove the container, but never hold the run up for long.
 
@@ -207,6 +234,7 @@ class DockerSandbox:
             "kind": self.name,
             "image": self.image,
             "container": self.container,
+            "uid": self.uid,
             "workspace": str(self.snapshot_dir),
         }
         if self.broken:
@@ -244,7 +272,7 @@ class DockerSandbox:
             )
             return
         cmd = [
-            "docker", "exec", "--user", TOOL_USER, self.container,
+            "docker", "exec", "--user", self.user, self.container,
             "timeout", "-s", "KILL", f"{limit:.1f}",
             # --hard-dereference stores every hardlinked name as a plain copy, so
             # no file is lost when its other name happens to be archived first.
@@ -382,7 +410,7 @@ class DockerSandbox:
         limit = max(timeout, MIN_TIMEOUT)
         cmd = [
             "docker", "exec", "--interactive",
-            "--user", TOOL_USER,
+            "--user", self.user,
             "--workdir", "/workspace",
             self.container,
             RUN_TOOL, f"{limit:.3f}", *argv,

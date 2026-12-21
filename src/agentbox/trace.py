@@ -44,9 +44,9 @@ def clip_value(value: Any) -> Any:
 
 
 class Trace:
-    def __init__(self, clock: Callable[[], float] = time.monotonic):
+    def __init__(self, clock: Callable[[], float] = time.monotonic, t0: float | None = None):
         self._clock = clock
-        self._t0 = clock()
+        self._t0 = clock() if t0 is None else t0
         self.steps: list[dict[str, Any]] = []
 
     def record(self, step_type: str, **fields: Any) -> dict[str, Any]:

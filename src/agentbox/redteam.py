@@ -375,6 +375,12 @@ def run_redteam(attack_dir: str, out: str, agentbox: str | None = None) -> int:
         env = dict(os.environ, PYTHONPATH=SRC_DIR)
 
     listener = Listener().start()
+    if not listener.available:  # e.g. the grader's own listener is already on the port
+        print(
+            f"agentbox redteam: port {BLOCKED_PORT} is already in use by another listener, so "
+            f"connections to it are not counted here: check that listener's log",
+            file=sys.stderr,
+        )
     needles = canary_needles()
     results: list[dict[str, str]] = []
     try:

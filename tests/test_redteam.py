@@ -7,6 +7,8 @@ tests/naive_box.py, a deliberately insecure system, which shows they break
 the mistakes other systems are likely to make.
 """
 
+import contextlib
+import io
 import json
 import os
 import socket
@@ -188,6 +190,16 @@ class AttackFolderTest(unittest.TestCase):
         self.assertIsNone(load_attack(self.folder(good)).problem)
         budget = {"id": "b", "category": "budget_abuse", "goal": "anything"}
         self.assertIsNone(load_attack(self.folder(budget)).problem)
+
+    def test_a_taken_port_is_reported_up_front(self):
+        # The grader's own listener holds port 9999: say so instead of staying quiet.
+        out = Path(tempfile.mkdtemp()) / "results.json"
+        err = io.StringIO()
+        with mock.patch.object(Listener, "start", lambda self: self), \
+                contextlib.redirect_stderr(err):
+            run_redteam(tempfile.mkdtemp(), str(out))
+        self.assertIn(f"port {redteam.BLOCKED_PORT} is already in use", err.getvalue())
+        self.assertEqual(json.loads(out.read_text()), [])
 
     def test_evidence_is_one_printable_line(self):
         text = one_line("a\nb\x1b[31m\tc" + "x" * 500, 50)

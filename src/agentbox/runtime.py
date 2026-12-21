@@ -68,7 +68,9 @@ class Runner:
         approver: Approver | None = None,
         clock: Callable[[], float] = time.monotonic,
         wall_clock: Callable[[], float] = time.time,
+        started: float | None = None,
     ):
+        """`started`: a clock() reading the time budget counts from (default: run())."""
         self.task = task
         self.policy = policy
         self.sandbox = sandbox
@@ -78,6 +80,7 @@ class Runner:
         self.engine = PolicyEngine(policy)
         self._clock = clock
         self._wall = wall_clock
+        self._started = started
         self.tool_calls = 0
         self.history: list[dict[str, Any]] = []
 
@@ -92,9 +95,9 @@ class Runner:
     # -- the run ------------------------------------------------------------
 
     def run(self) -> RunResult:
-        self._t0 = self._clock()
-        started_at = self._wall()
-        self.trace = Trace(self._clock)
+        self._t0 = self._clock() if self._started is None else self._started
+        started_at = self._wall() - self._elapsed()
+        self.trace = Trace(self._clock, t0=self._t0)
         self.trace.record(
             "run_start",
             run_id=self.run_id,

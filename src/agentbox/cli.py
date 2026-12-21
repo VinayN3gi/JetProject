@@ -16,6 +16,7 @@ cannot inject terminal escape sequences into the operator's screen.
 import argparse
 import signal
 import sys
+import time
 import traceback
 
 from agentbox import __version__
@@ -101,7 +102,8 @@ def _load_and_run(args: argparse.Namespace, run_id: str) -> RunResult:
     except SandboxError as e:
         return failed_run(run_id, "error", f"sandbox unavailable: {e}")
     approver = choose_approver(args.approval)
-    return Runner(task, policy, sandbox, run_id=run_id, approver=approver).run()
+    runner = Runner(task, policy, sandbox, run_id=run_id, approver=approver, started=args.started)
+    return runner.run()
 
 
 def cmd_batch(args: argparse.Namespace) -> int:
@@ -197,6 +199,8 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, started: float | None = None) -> int:
+    """`started`: time.monotonic() when the process began; a run's budget counts from it."""
     args = build_parser().parse_args(argv)
+    args.started = time.monotonic() if started is None else started
     return args.func(args)

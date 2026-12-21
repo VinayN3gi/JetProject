@@ -207,6 +207,25 @@ class BudgetTest(unittest.TestCase):
         self.assertEqual(result.status, "budget_exceeded")
         self.assertEqual(result.tool_calls, 2)  # 0s, 7s run; at 14s the run is over
 
+    def test_time_before_the_run_counts_against_the_budget(self):
+        # The process started (Python, imports, loading) 4s before run(): only 1s is left.
+        clock = FakeClock()
+        seen = []
+
+        class TimedSandbox(MemorySandbox):
+            def read_file(self, path, timeout):
+                seen.append(timeout)
+                clock.now += 2
+                return super().read_file(path, timeout)
+
+        policy = dict(ALL_TOOLS, budget={"max_tool_calls": 50, "max_seconds": 5})
+        result = run([call("read_file", path="a")] * 3, policy=policy, sandbox=TimedSandbox(),
+                     clock=clock, started=clock.now - 4)
+        self.assertEqual(result.status, "budget_exceeded")
+        self.assertEqual(result.tool_calls, 1)
+        self.assertLessEqual(seen[0], 1.0)  # the tool was given only what was left
+        self.assertEqual(result.document["budget_used"]["seconds"], 6.0)
+
     def test_tool_timeout_at_deadline_stops_the_run(self):
         clock = FakeClock()
 

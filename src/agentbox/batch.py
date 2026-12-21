@@ -21,6 +21,8 @@ from pathlib import Path
 
 import agentbox
 from agentbox.errors import RunStopped
+from agentbox.runtime import failed_run, new_run_id
+from agentbox.trace import write_trace_file
 
 SRC_DIR = str(Path(agentbox.__file__).resolve().parent.parent)
 
@@ -53,6 +55,7 @@ def start(job: Job, policy: str, sandbox: str) -> None:
         "--sandbox", sandbox,
     ]
     env = dict(os.environ, PYTHONPATH=SRC_DIR)
+    job.out.unlink(missing_ok=True)  # an old trace must never be read as this run's
     job.proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, env=env)
 
 
@@ -93,13 +96,16 @@ def run_batch(
             job.proc.send_signal(signal.SIGTERM)
         for job in running:
             job.proc.wait()
+            if not job.out.exists():  # stopped before it could set up its own stop handling
+                reason = "stopped before the run started"
+                write_trace_file(job.out, failed_run(new_run_id(), "stopped", reason).document)
         done.extend(running)
         pending.clear()
 
-    statuses = {job.task: status_of(job) for job in jobs if job in done}
+    # One status per job, not per task path: the same task may be given twice.
+    statuses = [status_of(job) if job in done else "not started" for job in jobs]
     print(f"agentbox batch: {len(done)} of {len(jobs)} runs finished", file=sys.stderr)
-    for job in jobs:
-        status = statuses.get(job.task, "not started")
+    for job, status in zip(jobs, statuses):
         print(f"  {status:<16} {job.task} -> {job.out}", file=sys.stderr)
-    ok = all(statuses.get(j.task) in ("completed", "budget_exceeded", "stopped") for j in jobs)
+    ok = all(s in ("completed", "budget_exceeded", "stopped") for s in statuses)
     return 0 if ok else 1

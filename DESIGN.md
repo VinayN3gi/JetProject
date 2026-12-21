@@ -66,8 +66,9 @@ Each run gets one container, started locked down
   `--pids-limit`, `--memory`, `--cpus`, and `nofile`/`fsize`/`core` ulimits — a
   fork bomb, memory bomb or huge file hits a limit instead of the host or a
   neighbour.
-- Tools run as uid 10001; the keep-alive runs as `nobody`. The agent's own
-  cleanup can kill its processes but never the container.
+- Tools run as a random uid of the run's own, so agents share no per-uid kernel
+  limits; the keep-alive runs as `nobody`. The agent's own cleanup can kill its
+  processes but never the container.
 
 Tools run **inside** the container via `docker exec`, arguments passed as a list
 (never a host shell), always through `run-tool`, which enforces the time limit
