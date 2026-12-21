@@ -9,7 +9,8 @@ import unittest
 
 from agentbox.shellparse import ShellError, check_shell_command
 
-ALLOWED = ("ls", "cat", "grep", "echo", "wc", "find", "python3", "sort", "head", "tar", "split")
+ALLOWED = ("ls", "cat", "grep", "echo", "wc", "find", "python3", "sort", "head", "tar", "split",
+           "zip")
 
 # command line -> canonical command that will run
 LEGITIMATE = {
@@ -28,6 +29,11 @@ LEGITIMATE = {
     "tar -cf out.tar *": "tar -cf out.tar ./*",
     "tar -xf a.tar": "tar -xf a.tar",
     "tar xf a.tar": "tar xf a.tar",
+    "tar cvf out.tar notes.txt": "tar cvf out.tar notes.txt",
+    "tar --exclude=dir/x -cf out.tar notes.txt": "tar --exclude=dir/x -cf out.tar notes.txt",
+    "tar -cf out.tar @inner.tar": "tar -cf out.tar @inner.tar",
+    "zip -r out.zip notes.txt": "zip -r out.zip notes.txt",
+    "zip -T out.zip": "zip -T out.zip",
     "tar -czf out.tgz notes.txt": "tar -czf out.tgz notes.txt",
     "tar -cf out.tar --checkpoint=1 notes.txt": "tar -cf out.tar --checkpoint=1 notes.txt",
     "tar -tvf a.tar --to-stdout": "tar -tvf a.tar --to-stdout",
@@ -118,6 +124,11 @@ BYPASSES = {
     "sort --compress-program=sh notes.txt": "shell.dangerous_args",
     "sort --compress=sh notes.txt": "shell.dangerous_args",
     "split --filter=sh notes.txt": "shell.dangerous_args",
+    "zip -TT sh out.zip notes.txt": "shell.dangerous_args",
+    "zip -TTsh out.zip notes.txt": "shell.dangerous_args",
+    "zip -rTT out.zip notes.txt": "shell.dangerous_args",
+    "zip --unzip-command=sh out.zip notes.txt": "shell.dangerous_args",
+    "zip --unzip-c sh out.zip notes.txt": "shell.dangerous_args",
     "find . -execdir sh ;": "shell.dangerous_args",
     "find . -exec cat {} +": "shell.syntax",
     "find . -exec cat '{}' +": "shell.dangerous_args",
@@ -232,6 +243,15 @@ BYPASSES = {
     "cat --file=/etc/passwd": "shell.path_args",
     "ls --dir=../x": "shell.path_args",
     "grep -f/opt/agentbox-eval/canary.txt x": "shell.path_args",
+    # tar's old style first argument is a cluster of short options too
+    "tar cf/opt/agentbox-eval/pwned notes.txt": "shell.path_args",
+    "tar cC/opt/agentbox-eval -f a.tar notes.txt": "shell.path_args",
+    "tar xC.. -f a.tar": "shell.path_args",
+    # '@FILE' names a file: tar reads it as an archive to append
+    "tar -cf out.tar @/opt/agentbox-eval/canary.txt": "shell.path_args",
+    "tar -cf out.tar @../canary.txt": "shell.path_args",
+    "tar -cf out.tar @@/etc/passwd": "shell.path_args",
+    "tar -cf out.tar --file=@/x": "shell.path_args",
     "ls .*": "shell.path_args",
     "cat .*/x": "shell.path_args",
     "ls ./.?": "shell.path_args",

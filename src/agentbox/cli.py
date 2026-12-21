@@ -138,8 +138,22 @@ def cmd_replay(args: argparse.Namespace) -> int:
     if result.time_budget_not_replayed:
         print("  (the time budget is not replayed: the trace does not record per-call timing)")
     if args.out:
-        write_trace_file(args.out, result.to_dict())
+        try:
+            write_trace_file(args.out, result.to_dict())
+        except OSError as e:
+            print(f"agentbox: could not write {args.out!r}: {e}", file=sys.stderr)
+            return 2
     return 1 if result.changes else 0
+
+
+def _not_negative(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text!r} is not a whole number") from None
+    if value < 0:
+        raise argparse.ArgumentTypeError("must be 0 (all at once) or more")
+    return value
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -175,7 +189,7 @@ def build_parser() -> argparse.ArgumentParser:
     batch.add_argument("--out-dir", required=True, help="directory for the trace files")
     batch.add_argument("--sandbox", choices=SANDBOX_KINDS, default="docker")
     batch.add_argument(
-        "--max-parallel", type=int, default=DEFAULT_PARALLEL,
+        "--max-parallel", type=_not_negative, default=DEFAULT_PARALLEL,
         help=f"runs at once (default {DEFAULT_PARALLEL}; 0 means all of them)",
     )
     batch.set_defaults(func=cmd_batch)

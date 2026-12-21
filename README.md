@@ -67,7 +67,7 @@ tools:
   require_approval: [shell]      # these tools wait for a human
 budget:
   max_tool_calls: 20
-  max_seconds: 120
+  max_seconds: 120               # wall-clock seconds, at most 86400 (one day)
 ```
 
 More examples: [examples/blocked/](examples/blocked/) (a command that is not on

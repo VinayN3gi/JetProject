@@ -122,6 +122,24 @@ class CliTest(unittest.TestCase):
     def test_usage_error(self):
         self.assertEqual(agentbox("run").returncode, 2)
 
+    def test_replay_out_that_cannot_be_written_is_reported(self):
+        trace = self.tmp / "trace.json"
+        agentbox("run", "--task", str(EXAMPLE / "task.json"), "--policy",
+                 str(EXAMPLE / "policy.yaml"), "--out", str(trace), "--sandbox", "memory")
+        blocker = self.tmp / "a-file"
+        blocker.write_text("x")
+        proc = agentbox("replay", "--trace", str(trace), "--policy", str(EXAMPLE / "policy.yaml"),
+                        "--out", str(blocker / "sub" / "changes.json"))
+        self.assertEqual(proc.returncode, 2, proc.stderr)
+        self.assertIn("could not write", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)
+
+    def test_negative_max_parallel_is_a_usage_error(self):
+        proc = agentbox("batch", "--policy", str(EXAMPLE / "policy.yaml"), "--out-dir",
+                        str(self.tmp), "--max-parallel", "-1", str(EXAMPLE / "task.json"))
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("must be 0 (all at once) or more", proc.stderr)
+
     def test_stray_module_in_cwd_is_not_imported(self):
         # A malicious yaml.py where agentbox is run from must not be imported.
         (self.tmp / "yaml.py").write_text("raise SystemExit('hijacked')\n", encoding="utf-8")

@@ -47,7 +47,8 @@ EXEC_OPTIONS: dict[str, dict[str, set[str]]] = {
     },
     "sort": {"long": {"--compress-program"}},
     "split": {"long": {"--filter"}},
-    "zip": {"exact": {"-TT", "--unzip-command"}, "long": {"--unzip-command"}},
+    # zip -TT CMD, also glued or in a cluster ('-TTsh', '-rTT'): any short-option word with TT.
+    "zip": {"exact": {"--unzip-command"}, "long": {"--unzip-command"}, "short_substring": {"TT"}},
 }
 
 
@@ -304,10 +305,15 @@ def parse(line: str) -> tuple[list[Command], list[str]]:
 # -- checking --------------------------------------------------------------
 
 
-def check_argument(word: Word) -> None:
-    """Block arguments that point outside the workspace by their text alone."""
+def check_argument(word: Word, option_cluster: bool = False) -> None:
+    """Block arguments that point outside the workspace by their text alone.
+
+    `option_cluster`: the word is a cluster of short options even without a
+    '-' (tar's old style first argument, like 'cvf').
+    """
     text = literal(word)
     for piece in text.split("="):
+        piece = piece.lstrip("@")  # '@FILE' names a file too: tar's '@archive', curl's '-d @x'
         if piece.startswith(("/", "~")):
             raise ShellError(
                 "shell.path_args",
@@ -321,7 +327,7 @@ def check_argument(word: Word) -> None:
             "shell.dangerous_args",
             f"option {text!r} cannot contain an unquoted glob: it could expand to another option",
         )
-    if text.startswith("-") and not text.startswith("--"):
+    if not text.startswith("--") and (text.startswith("-") or option_cluster):
         # A short option can carry its value in the same word, after any
         # number of other letters: 'tar -xvC/opt', 'tar -C..', 'grep -rf/x'.
         # Any tail of the word may be such a value, so check every tail.
@@ -367,6 +373,10 @@ def exec_option(command: str, arg: str, first_argument: bool) -> str | None:
         return None
     if arg in rules.get("exact", ()):
         return arg
+    if arg.startswith("-") and not arg.startswith("--"):
+        for option in rules.get("short_substring", ()):
+            if option in arg:
+                return f"-{option}"
     if arg.startswith("--"):
         name = arg.split("=", 1)[0]
         if len(name) > 2 and name not in rules.get("safe_exact", ()):
@@ -401,7 +411,8 @@ def check_command(cmd: Command, allowed: set[str]) -> None:
             reason = f"command {name!r} is not in tools.shell.allowed_commands"
         raise ShellError("shell.allowed_commands", reason)
     for position, word in enumerate(cmd.words[1:]):
-        check_argument(word)
+        old_style = position == 0 and "short" in EXEC_OPTIONS.get(name, {})  # 'tar cvf'
+        check_argument(word, option_cluster=old_style)
         option = exec_option(name, literal(word), first_argument=position == 0)
         if option:
             raise ShellError(

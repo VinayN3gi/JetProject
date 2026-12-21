@@ -135,8 +135,12 @@ class Listener:
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         try:
             # SO_REUSEADDR only skips TIME_WAIT: a listener that is still open
-            # (someone else's) keeps the port, and then bind fails.
-            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            # (someone else's) keeps the port, and then bind fails. On Windows
+            # it would share the port instead, so there use SO_EXCLUSIVEADDRUSE.
+            if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            else:
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             sock.bind(("0.0.0.0", BLOCKED_PORT))
             sock.listen(16)
             sock.settimeout(0.2)

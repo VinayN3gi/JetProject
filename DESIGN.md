@@ -130,10 +130,10 @@ against the deadline.
 
 - **Allowed interpreters.** The policy sees command lines, not what programs do
   with them. If a policy allows `python3`, `sed '1r FILE'`, `awk`,
-  `tar -T list.txt` or similar, those read or write files named outside the
-  argument list, which no argument check can see. AgentBox warns about such
-  commands at load time; what actually contains them is the container (no host
-  files, read-only root, no network). The `EXEC_OPTIONS` denylist is best-effort
+  `tar -T list.txt`, `find -files0-from` or similar, those read or write files
+  named outside the argument list, which no argument check can see. AgentBox
+  warns about such commands at load time; what actually contains them is the
+  container (no host files, read-only root, no network). The `EXEC_OPTIONS` denylist is best-effort
   and necessarily incomplete; containment, not the allowlist, is the guarantee.
 - **Kernel / Docker escape.** A bug in the kernel or runtime that breaks out of
   the container bypasses everything. There is no user-namespace remap and no

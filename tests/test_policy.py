@@ -91,6 +91,9 @@ class ParsePolicyTest(unittest.TestCase):
             {"budget": {"max_seconds": float("inf")}},
             {"budget": {"max_seconds": float("nan")}},
             {"budget": {"max_seconds": "120"}},
+            {"budget": {"max_seconds": 86401}},
+            {"budget": {"max_seconds": 1e20}},
+            {"budget": {"max_seconds": 10**12}},
         ]
         for data in cases:
             with self.subTest(data=data):
@@ -124,6 +127,13 @@ class LoadPolicyTest(unittest.TestCase):
         )
         with self.assertRaises(PolicyError):  # still no boolean anywhere it would count
             load_policy(self.write("budget:\n  max_tool_calls: true\n"))
+
+    def test_huge_time_budgets_are_rejected_before_any_timeout(self):
+        for text in ("1.0e+20", "1000000000000", "86400.5"):
+            with self.subTest(text=text), self.assertRaisesRegex(PolicyError, "at most 86400"):
+                load_policy(self.write(f"budget:\n  max_seconds: {text}\n"))
+        self.assertEqual(load_policy(self.write("budget:\n  max_seconds: 86400\n")).max_seconds,
+                         86400)
 
     def test_load_spec_example(self):
         self.assertEqual(load_policy(self.write(SPEC_POLICY)).max_tool_calls, 20)

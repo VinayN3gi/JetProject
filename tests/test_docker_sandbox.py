@@ -8,6 +8,7 @@ import os
 import shutil
 import socket
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -361,6 +362,24 @@ class SnapshotDiskSpaceTest(unittest.TestCase):
         popen.assert_not_called()  # nothing was copied out
         self.assertEqual(list(sb.snapshot_dir.iterdir()), [])
         self.assertIn("GiB would stay free", sb.info()["snapshot_notes"][0])
+
+    def test_a_stalled_copy_is_cut_off_on_the_host(self):
+        # As if Docker hung mid-stream: `docker exec` neither sends nor exits.
+        sb = DockerSandbox(f"test-stall-{os.getpid()}", runs_dir=Path(tempfile.mkdtemp()))
+        real_popen = subprocess.Popen
+
+        def stalled(cmd, **kwargs):
+            return real_popen([sys.executable, "-c", "import time; time.sleep(60)"], **kwargs)
+
+        with mock.patch.object(docker_module.shutil, "disk_usage",
+                               mock.Mock(return_value=mock.Mock(free=2**40))), \
+                mock.patch.object(docker_module.subprocess, "Popen", side_effect=stalled), \
+                mock.patch.object(docker_module, "HOST_GRACE", 0.2):
+            started = time.monotonic()
+            sb._snapshot(limit=0.5)
+        self.assertLess(time.monotonic() - started, 5)
+        self.assertIs(sb.snapshot_complete, False)
+        self.assertTrue(any("incomplete" in n for n in sb.snapshot_notes), sb.snapshot_notes)
 
     def test_no_snapshot_when_free_space_cannot_be_read(self):
         sb = DockerSandbox(f"test-nostat-{os.getpid()}", runs_dir=Path(tempfile.mkdtemp()))

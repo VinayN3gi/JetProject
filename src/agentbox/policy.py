@@ -37,6 +37,9 @@ from agentbox.tools import TOOLS
 MAX_POLICY_FILE_BYTES = 1024 * 1024
 DEFAULT_MAX_TOOL_CALLS = 50
 DEFAULT_MAX_SECONDS = 120.0
+# Timeouts past ~9.2e9 seconds overflow the OS clock types, and no agent run
+# needs more than a day, so a bigger budget is a mistake (or an attack).
+MAX_SECONDS_LIMIT = 86400
 
 # A command name is a bare program name: no paths, spaces or shell syntax.
 COMMAND_NAME_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.+-]*$")
@@ -237,6 +240,8 @@ def _max_seconds(budget: dict, warnings: list[str]) -> float:
         raise PolicyError("budget.max_seconds must be a number")
     if not math.isfinite(value) or value <= 0:
         raise PolicyError("budget.max_seconds must be a positive number")
+    if value > MAX_SECONDS_LIMIT:
+        raise PolicyError(f"budget.max_seconds must be at most {MAX_SECONDS_LIMIT} (one day)")
     return float(value)
 
 

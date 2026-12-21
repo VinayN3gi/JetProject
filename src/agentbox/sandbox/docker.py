@@ -287,6 +287,11 @@ class DockerSandbox:
             self.snapshot_notes.append(f"no snapshot: {e}")
             return
         deadline = time.monotonic() + limit
+        # The in-container timeout ends the stream on time; if Docker itself
+        # stalls, killing the client closes the pipe so no read can block.
+        watchdog = threading.Timer(limit + HOST_GRACE, proc.kill)
+        watchdog.daemon = True
+        watchdog.start()
         copied_all = False
         try:
             copied_all = self._copy_out(proc.stdout, deadline)
@@ -300,6 +305,7 @@ class DockerSandbox:
                     proc.wait(timeout=max(0.2, deadline - time.monotonic()))
                 except subprocess.TimeoutExpired:
                     pass
+            watchdog.cancel()
             exited = proc.poll() is not None
             proc.kill()  # done reading: whatever tar still has to send is not wanted
             proc.stdout.close()
