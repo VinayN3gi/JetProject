@@ -1,6 +1,7 @@
-# Assignment document
+# Assignment document and internal working notes (not part of the submission)
 agentbox-assignment.md
 video-script.md
+PLAN.md
 
 # Environment variables and secrets
 .env
