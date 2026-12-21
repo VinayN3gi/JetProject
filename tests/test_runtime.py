@@ -323,6 +323,26 @@ class RobustnessTest(unittest.TestCase):
         self.assertGreater(closed[0], 0.5)
         self.assertLessEqual(closed[0], 120 + 2)
         self.assertEqual(result.document["steps"][-1]["type"], "run_end")
+        res = steps_of(result, "tool_result")
+        self.assertEqual(len(res), 1)  # the interrupted call still has its result
+        self.assertTrue(res[0]["executed"])
+        self.assertIn("not finished: the run was stopped", res[0]["result"])
+
+    def test_stop_while_waiting_for_approval_records_the_call(self):
+        class StopsWhileAsking:
+            def request(self, tool, args, timeout):
+                raise RunStopped("stopped by signal SIGTERM")
+
+        sandbox = MemorySandbox()
+        result = run(
+            [call("write_file", path="a", content="x")],
+            ApprovalTest.POLICY, sandbox=sandbox, approver=StopsWhileAsking(),
+        )
+        self.assertEqual(result.status, "stopped")
+        res = steps_of(result, "tool_result")
+        self.assertEqual(len(res), 1)
+        self.assertFalse(res[0]["executed"])
+        self.assertEqual(sandbox.files, {})
 
     def test_huge_tool_output_is_truncated(self):
         result = run([call("read_file", path="big")], files={"big": "x" * 200_000})

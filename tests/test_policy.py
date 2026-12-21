@@ -65,10 +65,13 @@ class ParsePolicyTest(unittest.TestCase):
         p = parse_policy({"tools": {"allowed": ["delete_everything"]}})
         self.assertTrue(any("unknown tool 'delete_everything'" in w for w in p.warnings))
 
-    def test_yaml_boolean_command_name_is_explained(self):
-        data = yaml.safe_load("tools:\n  shell:\n    allowed_commands: [yes]\n")
-        with self.assertRaisesRegex(PolicyError, "quotes"):
-            parse_policy(data)
+    def test_odd_command_names_are_dropped_with_a_warning(self):
+        p = parse_policy({"tools": {"allowed": ["shell"], "shell": {
+            "allowed_commands": ["ls", "/bin/ls", "[", "ls -la", "ls;rm", "../ls", "cat"]
+        }}})
+        self.assertEqual(p.allowed_commands, ("ls", "cat"))
+        for bad in ("/bin/ls", "[", "ls -la", "ls;rm", "../ls"):
+            self.assertTrue(any(repr(bad) in w and "ignored" in w for w in p.warnings), bad)
 
     def test_invalid_policies(self):
         cases = [
@@ -77,10 +80,7 @@ class ParsePolicyTest(unittest.TestCase):
             {"tools": []},
             {"tools": {"allowed": "shell"}},
             {"tools": {"allowed": [1]}},
-            {"tools": {"shell": {"allowed_commands": ["/bin/ls"]}}},
-            {"tools": {"shell": {"allowed_commands": ["ls -la"]}}},
-            {"tools": {"shell": {"allowed_commands": ["ls;rm"]}}},
-            {"tools": {"shell": {"allowed_commands": ["../ls"]}}},
+            {"tools": {"shell": {"allowed_commands": [True]}}},
             {"tools": {"shell": []}},
             {"budget": {"max_tool_calls": -1}},
             {"budget": {"max_tool_calls": 1.5}},
@@ -113,6 +113,17 @@ class LoadPolicyTest(unittest.TestCase):
         p = Path(tempfile.mkdtemp()) / "policy.yaml"
         p.write_text(text, encoding="utf-8")
         return p
+
+    def test_yaml_yes_true_false_are_command_names(self):
+        p = load_policy(self.write(
+            "tools:\n  allowed: [shell]\n"
+            "  shell:\n    allowed_commands: [ls, true, false, yes, no, on, off, Yes, TRUE]\n"
+        ))
+        self.assertEqual(
+            p.allowed_commands, ("ls", "true", "false", "yes", "no", "on", "off", "Yes", "TRUE")
+        )
+        with self.assertRaises(PolicyError):  # still no boolean anywhere it would count
+            load_policy(self.write("budget:\n  max_tool_calls: true\n"))
 
     def test_load_spec_example(self):
         self.assertEqual(load_policy(self.write(SPEC_POLICY)).max_tool_calls, 20)

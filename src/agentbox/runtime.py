@@ -234,25 +234,33 @@ class Runner:
 
         stop: tuple[str, str] | None = None
         executed = False
-        if decision.verdict is Verdict.BLOCKED:
-            outcome = ToolOutcome(False, f"blocked by policy [{decision.rule}]: {decision.reason}")
-            if decision.stop_run:
-                stop = ("budget_exceeded", decision.reason)
-        elif decision.verdict is Verdict.NEEDS_APPROVAL:
-            outcome, executed, stop = self._with_approval(prepared, call_id)
-        else:
-            outcome = self._execute(prepared)
-            executed = True
-
-        if outcome.timed_out and self._remaining() <= 0:
-            stop = ("budget_exceeded", self._time_budget_reason())
-
-        self._record_result(call_id, prepared, outcome, executed)
+        outcome: ToolOutcome | None = None
+        try:
+            if decision.verdict is Verdict.BLOCKED:
+                outcome = ToolOutcome(
+                    False, f"blocked by policy [{decision.rule}]: {decision.reason}"
+                )
+                if decision.stop_run:
+                    stop = ("budget_exceeded", decision.reason)
+            else:
+                if decision.verdict is Verdict.NEEDS_APPROVAL:
+                    outcome, stop = self._ask_approval(prepared, call_id)
+                if outcome is None:  # allowed, or approved
+                    executed = True
+                    outcome = self._execute(prepared)
+            if outcome.timed_out and self._remaining() <= 0:
+                stop = ("budget_exceeded", self._time_budget_reason())
+        finally:
+            # A stop signal can arrive mid-call: the call still gets its result.
+            if outcome is None:
+                outcome = ToolOutcome.error("not finished: the run was stopped during this call")
+            self._record_result(call_id, prepared, outcome, executed)
         return stop
 
-    def _with_approval(
+    def _ask_approval(
         self, prepared: PreparedCall, call_id: int
-    ) -> tuple[ToolOutcome, bool, tuple[str, str] | None]:
+    ) -> tuple[ToolOutcome | None, tuple[str, str] | None]:
+        """Ask for approval. Returns (None, None) if approved, else why it was not run."""
         assert prepared.name is not None
         answer = self.approver.request(
             prepared.name, prepared.args, timeout=max(self._remaining(), 0)
@@ -266,17 +274,16 @@ class Runner:
         )
         if self._remaining() <= 0:
             reason = self._time_budget_reason()
-            return ToolOutcome.error(f"not executed: {reason}"), False, ("budget_exceeded", reason)
+            return ToolOutcome.error(f"not executed: {reason}"), ("budget_exceeded", reason)
         if not answer.approved:
             return (
                 ToolOutcome.error(
                     f"not executed: {prepared.name!r} needs human approval, "
                     f"which was not given ({answer.reason})"
                 ),
-                False,
                 None,
             )
-        return self._execute(prepared), True, None
+        return None, None
 
     def _execute(self, prepared: PreparedCall) -> ToolOutcome:
         timeout = max(self._remaining(), 0)

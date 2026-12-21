@@ -6,7 +6,8 @@ and when nobody is there to approve, the call is not executed:
 
 - `TtyApprover`: a human is at the terminal. Ask y/N and wait, but never
   longer than the run's remaining time budget. Anything but "y"/"yes"
-  (including no answer) is a no.
+  (including no answer) is a no. After EOF (Ctrl-D), every later request
+  in the run is a no at once.
 - `DenyApprover`: nobody is there (a non-interactive run), so the answer is no.
 """
 
@@ -50,8 +51,11 @@ class TtyApprover:
     def __init__(self, stdin: TextIO = sys.stdin, out: TextIO = sys.stderr):
         self.stdin = stdin
         self.out = out
+        self.closed = False  # the human ended input (Ctrl-D): deny the rest at once
 
     def request(self, tool: str, args: dict[str, Any], timeout: float) -> ApprovalOutcome:
+        if self.closed:
+            return ApprovalOutcome(False, "tty", "the terminal input was closed (EOF) earlier")
         # Arguments are shown escaped (and, for shell, already canonical), so
         # an agent cannot hide part of a command with newlines or ANSI codes.
         lines = [f"\n[agentbox] approval needed for tool {printable(tool)!r}"]
@@ -67,6 +71,7 @@ class TtyApprover:
             return ApprovalOutcome(False, "tty", f"no answer within {timeout:.0f}s")
         answer = self.stdin.readline()
         if not answer:
+            self.closed = True
             return ApprovalOutcome(False, "tty", "the terminal closed (EOF)")
         if answer.strip().lower() in ("y", "yes"):
             return ApprovalOutcome(True, "tty", "approved by the human at the terminal")

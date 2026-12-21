@@ -17,8 +17,9 @@ what runs.
 Anything this module does not understand is rejected, never guessed:
 `$`, backticks, subshells, `&`, heredocs, unusual redirects, control
 characters. The supported subset covers what agents normally need:
-pipelines, `&&`/`||`/`;`, quoting, `*`/`?` globs, and `>`, `>>`, `<`, `2>`,
-`2>>`, `2>&1` redirects to workspace files (or /dev/null).
+pipelines, `&&`/`||`/`;` (an unquoted newline works like `;`, as in sh),
+quoting, `*`/`?` globs, and `>`, `>>`, `<`, `2>`, `2>>`, `2>&1` redirects
+to workspace files (or /dev/null).
 """
 
 import shlex
@@ -55,6 +56,9 @@ class ShellError(Exception):
         super().__init__(reason)
         self.rule = rule
         self.reason = reason
+
+
+NEWLINE_IN_WORD = "a newline inside quotes is not allowed; use write_file for multi-line text"
 
 
 def syntax_error(reason: str) -> ShellError:
@@ -119,8 +123,8 @@ class Command:
 def lex(line: str) -> list[tuple[str, object]]:
     """Split a command line into ("word", Word), ("op", str) and ("redir", str) tokens."""
     for ch in line:
-        if (ord(ch) < 0x20 and ch != "\t") or ord(ch) == 0x7F:
-            raise syntax_error("control characters (including newlines) are not allowed")
+        if (ord(ch) < 0x20 and ch not in "\t\n") or ord(ch) == 0x7F:
+            raise syntax_error("control characters are not allowed")
 
     tokens: list[tuple[str, object]] = []
     word: Word = []
@@ -139,10 +143,18 @@ def lex(line: str) -> list[tuple[str, object]]:
 
         if ch in " \t":
             end_word()
+        elif ch == "\n":
+            # As in sh, a newline ends a command like ';'. Blank lines and a
+            # newline right after an operator ('ls |<newline>wc') add nothing.
+            end_word()
+            if tokens and tokens[-1][0] != "op":
+                tokens.append(("op", ";"))
         elif ch == "'":
             end = line.find("'", i + 1)
             if end < 0:
                 raise syntax_error("unterminated single quote")
+            if "\n" in line[i + 1 : end]:
+                raise syntax_error(NEWLINE_IN_WORD)
             word.extend((c, False) for c in line[i + 1 : end])
             in_word = True
             i = end
@@ -152,8 +164,9 @@ def lex(line: str) -> list[tuple[str, object]]:
         elif ch == "\\":
             if not nxt:
                 raise syntax_error("a trailing backslash is not allowed")
-            word.append((nxt, False))
-            in_word = True
+            if nxt != "\n":  # backslash-newline joins two lines, as in sh
+                word.append((nxt, False))
+                in_word = True
             i += 1
         elif ch in "$`":
             raise syntax_error(
@@ -210,6 +223,8 @@ def _lex_double_quoted(line: str, i: int, word: Word) -> int:
         ch = line[i]
         if ch == '"':
             return i
+        if ch == "\n":
+            raise syntax_error(NEWLINE_IN_WORD)
         if ch in "$`":
             raise syntax_error(
                 "'$' and '`' are not allowed inside double quotes; use single quotes"

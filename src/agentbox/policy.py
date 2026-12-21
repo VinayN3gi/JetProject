@@ -17,7 +17,9 @@ Principles:
   a warning so the trace shows why everything was blocked.
 - Wrong types are errors, never guesses.
 - Unknown fields are warnings, not errors: the spec allows extra fields, and
-  a policy written for a newer AgentBox should still load.
+  a policy written for a newer AgentBox should still load. Likewise an
+  `allowed_commands` entry that is not a plain name (`/bin/ls`) is ignored
+  with a warning, so it stays blocked.
 - Missing budgets get defaults, because a run must always be bounded.
 """
 
@@ -49,6 +51,20 @@ RUNS_ANYTHING = {
     "awk", "gawk", "mawk", "sed",
     "env", "xargs", "find", "timeout", "nice", "nohup", "stdbuf", "setsid",
     "exec", "eval", "command", "sudo", "su", "git", "make", "vi", "vim",
+}
+
+
+class PolicyLoader(yaml.SafeLoader):
+    """yaml.SafeLoader, except that yes/no/on/off/true/false stay strings.
+
+    No policy field is a boolean, and `true`, `false` and `yes` are real
+    command names: `allowed_commands: [ls, true]` must mean the command.
+    """
+
+
+PolicyLoader.yaml_implicit_resolvers = {
+    first: [(tag, regexp) for tag, regexp in resolvers if tag != "tag:yaml.org,2002:bool"]
+    for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
 }
 
 
@@ -86,7 +102,7 @@ def load_policy(path: str | Path) -> Policy:
     if len(raw) > MAX_POLICY_FILE_BYTES:
         raise PolicyError("policy file is larger than 1 MiB")
     try:
-        data = yaml.safe_load(raw.decode("utf-8-sig"))
+        data = yaml.load(raw.decode("utf-8-sig"), Loader=PolicyLoader)  # a SafeLoader
     except UnicodeDecodeError:
         raise PolicyError("policy file is not valid UTF-8") from None
     except yaml.YAMLError as e:
@@ -133,10 +149,11 @@ def parse_policy(data: Any) -> Policy:
     )
     for cmd in allowed_commands:
         if not COMMAND_NAME_RE.match(cmd):
-            raise PolicyError(
+            warnings.append(
                 f"tools.shell.allowed_commands entry {cmd!r} is not a plain command name "
-                "(no paths, spaces or shell syntax)"
+                "(no paths, spaces or shell syntax); it is ignored, so it stays blocked"
             )
+    allowed_commands = tuple(c for c in allowed_commands if COMMAND_NAME_RE.match(c))
     for cmd in allowed_commands:
         if cmd in RUNS_ANYTHING:
             warnings.append(
@@ -192,11 +209,6 @@ def _name_list(value: Any, where: str) -> tuple[str, ...]:
         raise PolicyError(f"{where} must be a list")
     names: list[str] = []
     for i, item in enumerate(value):
-        if isinstance(item, bool):
-            raise PolicyError(
-                f"{where}[{i}] was read as a boolean ({item}); YAML reads yes/no/on/off "
-                "as booleans, so put the name in quotes"
-            )
         if not isinstance(item, str):
             raise PolicyError(f"{where}[{i}] must be a string, got {type(item).__name__}")
         if item not in names:

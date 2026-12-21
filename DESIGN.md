@@ -105,12 +105,12 @@ workspace-relative string. A lexical rule cannot see symlinks, which is why
 Checking only the first word is the classic mistake (`ls; rm -rf ~` starts with
 `ls`), and an off-the-shelf parser cannot tell quoted text from unquoted. So
 AgentBox has its own lexer that tracks which characters were quoted, splits the
-line into commands joined by `|`/`&&`/`||`/`;`, checks every command name
-against the allowlist and every argument and redirect target against the path
-rule, and then **re-emits a canonical command** in which every word is quoted
-and only `*`/`?` stay live. Only that canonical string reaches `sh -c`, so the
-shell can see nothing that was not checked: no `$`, no backticks, no subshell,
-no stray operator — all rejected. A leading glob gets a `./` prefix so a file
+line into commands joined by `|`/`&&`/`||`/`;` (or a newline), checks every
+command name against the allowlist and every argument and redirect target
+against the path rule, and then **re-emits a canonical command** in which every
+word is quoted and only `*`/`?` stay live. Only that canonical string reaches
+`sh -c`, so the shell can see nothing that was not checked: no `$`, no
+backticks, no subshell, no stray operator — all rejected. A leading glob gets a `./` prefix so a file
 named like an option reaches the program as a file. Options that make an allowed
 command run another program (`find -exec`, `tar --checkpoint-action`,
 `--to-command`, `sort --compress-program`, and their abbreviations and short

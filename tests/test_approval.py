@@ -52,6 +52,24 @@ class TtyApproverTest(unittest.TestCase):
         self.assertFalse(outcome.approved)
         self.assertIn("EOF", outcome.reason)
 
+    def test_after_eof_later_requests_are_denied_at_once(self):
+        r, w = os.pipe()
+        os.close(w)
+        approver = TtyApprover(stdin=os.fdopen(r, "r"), out=io.StringIO())
+        self.assertIn("EOF", approver.request("shell", {}, 2.0).reason)
+        approver.stdin.close()
+        r2, w2 = os.pipe()  # a terminal that would never answer
+        approver.stdin = os.fdopen(r2, "r")
+        try:
+            started = time.monotonic()
+            outcome = approver.request("shell", {}, 5.0)
+        finally:
+            approver.stdin.close()
+            os.close(w2)
+        self.assertFalse(outcome.approved)
+        self.assertIn("earlier", outcome.reason)
+        self.assertLess(time.monotonic() - started, 1)
+
     def test_prompt_escapes_control_characters(self):
         _, prompt = self.ask(b"n\n")
         self.assertNotIn("\x1b", prompt)
