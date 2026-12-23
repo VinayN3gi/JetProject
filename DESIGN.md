@@ -54,8 +54,9 @@ Both config loaders
 every parse failure into a `TaskError`/`PolicyError`, and the CLI's catch-all
 turns anything else into an `error` trace rather than a crash.
 
-`batch` runs each task as its own `./agentbox run` subprocess, with its own
-container, so runs share no state.
+`batch` runs each task as its own `./agentbox run` subprocess with its own
+container: processes, not asyncio tasks, so runs share no memory and one crash
+or stall cannot stop another.
 
 Adding a tool or a rule is deliberately a one-function change: a `ToolSpec` in
 [tools.py](src/agentbox/tools.py), or one check appended to the engine's list.
@@ -66,8 +67,9 @@ regression test for policy edits that needs no sandbox (README says why).
 
 ## Isolation
 
-Each run gets one container, started locked down
-([sandbox/docker.py](src/agentbox/sandbox/docker.py)):
+Docker, not a VM: every grader has it, it starts in under a second and works
+offline. The price is a shared kernel. Each run gets one container, started
+locked down ([sandbox/docker.py](src/agentbox/sandbox/docker.py)):
 
 - `--network none` — no network at all, so the host's `127.0.0.1`, the Docker
   bridge and link-local addresses are all unreachable.
@@ -85,17 +87,19 @@ Each run gets one container, started locked down
 
 Tools run **inside** the container via `docker exec`, arguments passed as a list
 (never a host shell), always through `run-tool`, which enforces the time limit
-in-container and runs `kill -9 -1` after each call to reap anything left holding
-a pipe. `read_file`/`write_file` go through [fsops.py](sandbox_image/fsops.py),
+in-container and runs `kill -9 -1` after each call. An allowed `python3` can
+kill `run-tool` first, so after a call that ended by a signal, and before the
+workspace copy, the **host** asks Docker what is still alive and kills it, or
+the container. `read_file`/`write_file` go through [fsops.py](sandbox_image/fsops.py),
 which walks the path one component at a time with `O_NOFOLLOW` and opens only
 regular files — so a symlink anywhere in a path is refused, not followed, which
 closes the check-then-open race at the point of the open itself.
 
 When the run ends, the workspace is **snapshotted** out: a `tar` stream read
 member by member, every name re-checked by the same path rule, only regular
-files and directories kept, and bounded by size (16 MiB, 4,096 entries), depth and the deadline. The trace
-records whether the copy is complete. `tarfile.extract()` is never
-called. A container left behind by a killed AgentBox removes itself: `--rm`
+files and directories kept, bounded by size (16 MiB, 4,096 entries, 160 MiB of
+raw stream), depth and the deadline. The trace records whether the copy is
+complete. `tarfile.extract()` is never called. A container left behind by a killed AgentBox removes itself: `--rm`
 plus a finite keep-alive `sleep`.
 
 ## Policy enforcement
@@ -151,15 +155,16 @@ against the deadline.
   the container bypasses everything. There is no user-namespace remap and no
   gVisor/Kata/VM behind it — a deliberate trade-off against breaking graders'
   Docker setups (see [docs/SECURITY_TESTING.md](docs/SECURITY_TESTING.md)).
-- **`docker` group is root-equivalent.** Whoever runs AgentBox can already
-  control the host; the spec requires Docker access. Operator trust is out of
-  scope.
+- **What rests on Docker and Linux, not our code:** namespaces, cgroup limits,
+  seccomp and `--network none`. Our tests observe them; they cannot prove them.
+- **`docker` group is root-equivalent.** The operator can already control the
+  host, so operator trust is out of scope.
+- **A stalled Docker** can end a run about 4 s past `max_seconds`. An AgentBox
+  killed with SIGKILL writes no trace, and its container lives up to
+  `max_seconds` + 60 s.
 - **Host disk across runs.** Each run leaves a workspace copy (at most 16 MiB,
   4,096 entries) in `runs/`, and nothing deletes old ones; copies stop when
   under about 1 GiB would stay free. Long-lived installs need housekeeping.
-- **Trace verbosity.** Each tool call appears as both an `llm` step (the model's
-  output) and a `tool_call` step. This is intentional and spec-allowed; counting
-  by `type == "tool_call"` stays correct.
 
 ## What I would do next
 
@@ -168,9 +173,9 @@ against the deadline.
    chosen by a flag so graders keep plain Docker.
 2. **A real model adapter** behind the existing `Model` protocol, plus
    prompt-injection handling for untrusted workspace content.
-3. **Replay timing too:** record each call's elapsed time in the trace so
-   `replay` can also re-judge the time budget.
+3. **Replay timing:** record each call's elapsed time so `replay` can re-judge
+   the time budget.
 4. **Per-command argument models** instead of a denylist, so allowing `tar` or
    `sed` can also constrain the files they are allowed to touch.
-5. **Seccomp/AppArmor profiles** tuned to the tiny tool set, once there is a way
-   to ship them without breaking a grader whose Docker rejects custom profiles.
+5. **Seccomp/AppArmor profiles** tuned to the tiny tool set, if they can ship
+   without breaking graders' Docker.

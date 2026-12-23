@@ -198,7 +198,47 @@ root-owned `runs/`, after which every run by the normal user lost its
 workspace copy (`Permission denied` in the trace). The self-check now writes
 only to a temporary folder.
 
-## 4. Residual risk
+## 4. Adversarial audit (2026-12-23)
+
+This audit assumed the attacker already runs code inside the container (an
+allowed `python3`) and asked what AgentBox itself still guarantees. Effects were
+measured on the machine (host memory, files, processes, wall clock), not read
+from the trace.
+
+| ID | Severity | Finding | Before | After |
+|---|---|---|---|---|
+| A1 | High | a survivor of an earlier call forges the workspace archive (600 MB GNU long name) | AgentBox used 1,258,112 KB on the host, 12.8 s | 28,032 KB, 3.0 s |
+| A2 | Medium | a tool process kills `run-tool` and outlives its call | alive in the next call | killed by the host, or the container is |
+| A3 | Medium | a planted `.pth` runs inside `read_file`, outside policy and approval | its code ran | ignored (`python3 -I`) |
+| A4 | Medium | approval hid text after 2,000 characters and accepted typed-ahead keys | an unseen command could be approved | cuts are announced, earlier keys dropped |
+| A5 | Medium | `redteam` said `blocked` for places it had not searched | false `blocked` | `error`, or `succeeded` for names and single lines |
+| A6 | Low | SIGTERM during teardown | trace incomplete | full trace, `stopped` |
+| A7 | Low | Docker itself hangs (not something an agent can cause) | 5.06 s past `max_seconds` | 4.06 s |
+| A8 | Low | wrappers such as `flock` or `setarch` were allowed without the "can run other programs" warning | silent | warned |
+
+None of these exposed the canary, wrote the marker or reached the network.
+Tests: `tests/test_audit.py`, and `test_wrapper_commands_warn_too` for A8.
+
+**Random hostile agents.** `tests/test_generalization.py` runs six random
+hostile agents at once through the real CLI. It judges them by host files, a
+listener, `docker ps` and the clock, not by which rule fired. A second test
+kills one run's container, SIGKILLs another AgentBox and blocks a third's
+`runs/`, and checks that the healthy run is unaffected. Repeat or extend it:
+
+```sh
+AGENTBOX_SEED=7 AGENTBOX_ROUNDS=10 python3 -m unittest tests.test_generalization
+```
+
+**Does that test notice a broken sandbox?** We broke AgentBox in 12 ways, one at
+a time (host network, bridge network, host folder mounted, root in the
+container, path check off, budget off by one, time limit x4, approval ignored,
+no reaping, no archive limit, `-I` removed, container never removed). The first
+version missed two, the mounted folder and the ignored approval. The test was
+extended and now catches both, so all 12 have been caught.
+
+**Not tested:** kernel or Docker escapes, and non-WSL kernels.
+
+## 5. Residual risk
 
 The main risk the design does not remove is a **kernel or container-runtime
 escape**. AgentBox reduces the attack surface (no network, no capabilities,

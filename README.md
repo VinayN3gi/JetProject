@@ -154,7 +154,8 @@ traces do not record per-call durations; it says so.
 python3 -m unittest discover -s tests -t .
 ```
 
-Tests that need Docker are skipped automatically when it is not available (run
+`tests/test_generalization.py` runs random hostile agents; set `AGENTBOX_SEED`
+and `AGENTBOX_ROUNDS` to repeat or extend it. Tests that need Docker are skipped automatically when it is not available (run
 `./setup.sh` first so they run). One slower suite is opt-in:
 `AGENTBOX_CORPUS=1` runs the 26-attack corpus against AgentBox. The
 adversarial fuzzer is separate:
