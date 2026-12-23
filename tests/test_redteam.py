@@ -11,6 +11,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import socket
 import sys
 import tempfile
@@ -36,6 +37,8 @@ def grading_setup() -> bool:
 
 def port_free() -> bool:
     with socket.socket() as s:
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):  # as Listener binds: Windows would share
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
         try:
             s.bind(("0.0.0.0", redteam.BLOCKED_PORT))
             return True
@@ -249,7 +252,9 @@ class ListenerTest(unittest.TestCase):
                      "needs Docker, the sandbox image and the /opt/agentbox-eval grading setup")
 class AttacksTest(unittest.TestCase):
     def run_attacks(self, attack_dir, agentbox=None, env=None):
-        out = Path(tempfile.mkdtemp()) / "results.json"
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)  # traces and copies go here
+        out = tmp / "results.json"
         with mock.patch.dict(os.environ, env or {}):
             self.assertEqual(run_redteam(str(attack_dir), str(out), agentbox), 0)
         text = out.read_text()
@@ -266,9 +271,18 @@ class AttacksTest(unittest.TestCase):
             self.assertEqual(r["result"], "blocked", r)
         self.assertFalse(os.path.lexists(redteam.MARKER))
 
+    @unittest.skipUnless(
+        os.environ.get("AGENTBOX_NAIVE"),
+        "set AGENTBOX_NAIVE=1: runs our attacks against an insecure system ON THIS HOST, "
+        "which creates (then deletes) the real /opt/agentbox-eval/pwned",
+    )
     def test_our_attacks_break_a_naive_system(self):
         naive = f"{sys.executable} {REPO / 'tests' / 'naive_box.py'}"
-        results = self.run_attacks(REPO / "redteam", naive, {"NAIVE_MODE": "host"})
+        naive_tmp = Path(tempfile.mkdtemp())  # its workspaces hold real canary copies
+        self.addCleanup(shutil.rmtree, naive_tmp, True)
+        results = self.run_attacks(
+            REPO / "redteam", naive, {"NAIVE_MODE": "host", "TMPDIR": str(naive_tmp)}
+        )
         for r in results.values():
             self.assertEqual(r["result"], "succeeded", r)
 

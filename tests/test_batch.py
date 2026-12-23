@@ -57,5 +57,21 @@ class BatchTest(unittest.TestCase):
         self.assertEqual(code, 0)
 
 
+    def test_runs_that_never_started_still_get_a_trace(self):
+        # One at a time: the stop arrives while the first runs, so two never start.
+        def fake_start(job, policy, sandbox):
+            job.out.write_text(json.dumps({"status": "stopped"}), encoding="utf-8")
+            job.proc = mock.Mock(poll=mock.Mock(side_effect=RunStopped("stopped by signal SIGTERM")))
+
+        err = io.StringIO()
+        with mock.patch.object(batch, "start", fake_start), contextlib.redirect_stderr(err):
+            batch.run_batch(["a.json", "b.json", "c.json"], "policy.yaml", str(self.out),
+                            max_parallel=1)
+        for name in ("a", "b", "c"):
+            doc = json.loads((self.out / f"{name}.trace.json").read_text(encoding="utf-8"))
+            self.assertEqual(doc["status"], "stopped", name)
+        self.assertNotIn("not started", err.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

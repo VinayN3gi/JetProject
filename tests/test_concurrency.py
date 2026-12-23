@@ -176,10 +176,12 @@ class ConcurrencyTest(unittest.TestCase):
             doc = json.loads((tmp / "out" / f"{name}.trace.json").read_text())
             self.assertEqual(doc["status"], "stopped", name)
             self.assertEqual(doc["steps"][-1]["type"], "run_end")
-        left = subprocess.run(
-            ["docker", "ps", "-aq", "--filter", "label=agentbox=1"], capture_output=True, text=True
-        )
-        self.assertEqual(left.stdout.strip(), "")
+            # Only this test's containers: other runs on the host are not ours to judge.
+            left = subprocess.run(
+                ["docker", "ps", "-aq", "--filter", f"name=agentbox-{doc['run_id']}"],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(left.stdout.strip(), "", name)
 
 
 if __name__ == "__main__":

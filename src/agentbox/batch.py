@@ -100,6 +100,10 @@ def run_batch(
                 reason = "stopped before the run started"
                 write_trace_file(job.out, failed_run(new_run_id(), "stopped", reason).document)
         done.extend(running)
+        for job in pending:  # never started: still give each one its trace
+            write_trace_file(job.out, failed_run(new_run_id(), "stopped",
+                                                 "the batch was stopped before this run started").document)
+        done.extend(pending)
         pending.clear()
 
     # One status per job, not per task path: the same task may be given twice.

@@ -1,12 +1,12 @@
 # AgentBox design
 
+## Architecture
+
 AgentBox runs a tool-using agent, enforces a policy on every tool call in code,
 isolates the agent in a Docker container, and writes a complete trace. The
 guiding rule is **fail closed**: anything AgentBox does not understand — an
 unknown tool, an unparsable command, a bad path, a parser bug — is refused, and
 every run still produces a trace.
-
-## Architecture
 
 One run is a loop in [runtime.py](src/agentbox/runtime.py). The runtime asks the
 model for one turn, executes it, appends the result to the history, and asks
@@ -29,8 +29,9 @@ each a separate module so the parts can be tested and swapped:
   runs, `MemorySandbox` for dry runs and tests. The runtime never touches
   Docker directly.
 - **Trace** ([trace.py](src/agentbox/trace.py)) — appends a step for every
-  `llm`, `tool_call`, `policy_decision`, `approval`, `tool_result`, and the
-  `run_start`/`run_end` bookends; written atomically at the end, even on error.
+  `llm` (or `model_error`), `tool_call`, `policy_decision`, `approval`,
+  `tool_result`, `sandbox_start`/`sandbox_stop`, and the `run_start`/`run_end`
+  bookends; written atomically at the end, even on error.
 
 The config is two files. `task.json` carries the task, `workspace_files`
 (seeded into the workspace) and the script; `policy.yaml` carries the allowed
@@ -91,7 +92,7 @@ plus a finite keep-alive `sleep`.
 The engine runs the same ordered checks for every call: tool-call budget, time
 budget, tool allowed, tool known, arguments, paths, shell command, approval.
 Each records a note, so an allowed call's reason reads like `call 2 of 20;
-'shell' is in tools.allowed; command 'ls' is allowed`.
+'shell' is in tools.allowed; ls in tools.shell.allowed_commands; will run: ls -la`.
 
 Two places do the hard work:
 

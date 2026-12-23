@@ -5,6 +5,9 @@ import os
 import time
 import unittest
 
+from unittest import mock
+
+from agentbox import approval
 from agentbox.approval import DenyApprover, TtyApprover, choose_approver
 
 
@@ -78,7 +81,17 @@ class TtyApproverTest(unittest.TestCase):
 
 class ChooseApproverTest(unittest.TestCase):
     def test_deny_mode_always_denies(self):
-        self.assertIsInstance(choose_approver("deny"), DenyApprover)
+        approver = choose_approver("deny")
+        self.assertIsInstance(approver, DenyApprover)
+        self.assertIn("--approval deny", approver.request("shell", {}, 1).reason)
+
+    def test_a_prompt_that_cannot_reach_the_human_says_so(self):
+        # '2>&1 | tee log': stdin is a terminal, stderr (where the prompt goes) is not.
+        with mock.patch.object(approval.sys, "stdin", mock.Mock(isatty=lambda: True)), \
+                mock.patch.object(approval.sys, "stderr", mock.Mock(isatty=lambda: False)):
+            approver = choose_approver("auto")
+        self.assertIsInstance(approver, DenyApprover)
+        self.assertIn("stderr", approver.request("shell", {}, 1).reason)
 
     def test_auto_without_a_terminal_denies(self):
         # Under unittest, stdin is not a terminal in CI and scripted runs.

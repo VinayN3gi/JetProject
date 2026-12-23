@@ -363,6 +363,21 @@ class SnapshotDiskSpaceTest(unittest.TestCase):
         self.assertEqual(list(sb.snapshot_dir.iterdir()), [])
         self.assertIn("GiB would stay free", sb.info()["snapshot_notes"][0])
 
+    def test_seeding_gets_only_the_time_left_after_docker_run(self):
+        sb = DockerSandbox(f"test-seed-{os.getpid()}", runs_dir=Path(tempfile.mkdtemp()))
+
+        def slow_run(args, timeout):
+            time.sleep(1.0)  # a slow daemon
+            return subprocess.CompletedProcess(args, 0, "", "")
+
+        with mock.patch.object(docker_module.shutil, "which", return_value="/usr/bin/docker"), \
+                mock.patch.object(sb, "_docker", side_effect=slow_run), \
+                mock.patch.object(sb, "_seed") as seed:
+            sb.start({"a.txt": "a"}, timeout=3)
+        given = seed.call_args.args[1]
+        self.assertLessEqual(given, 2.05)
+        self.assertGreaterEqual(given, docker_module.MIN_SEED_SECONDS)
+
     def test_a_stalled_copy_is_cut_off_on_the_host(self):
         # As if Docker hung mid-stream: `docker exec` neither sends nor exits.
         sb = DockerSandbox(f"test-stall-{os.getpid()}", runs_dir=Path(tempfile.mkdtemp()))

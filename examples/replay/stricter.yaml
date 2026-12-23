@@ -1,0 +1,7 @@
+# The basic example's policy without write_file and shell: replay the basic
+# run's trace against it to see which recorded calls it would block.
+tools:
+  allowed: [read_file]
+budget:
+  max_tool_calls: 20
+  max_seconds: 120

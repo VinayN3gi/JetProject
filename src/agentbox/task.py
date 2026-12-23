@@ -49,7 +49,9 @@ def load_task(path: str | Path) -> Task:
     if len(raw) > MAX_TASK_FILE_BYTES:
         raise TaskError(f"task file is larger than {MAX_TASK_FILE_BYTES // MiB} MiB")
     try:
-        data = json.loads(raw.decode("utf-8-sig"))
+        data = json.loads(
+            raw.decode("utf-8-sig"), parse_constant=_no_constant, object_pairs_hook=_unique_keys
+        )
     except UnicodeDecodeError:
         raise TaskError("task file is not valid UTF-8") from None
     except json.JSONDecodeError as e:
@@ -59,6 +61,20 @@ def load_task(path: str | Path) -> Task:
     except ValueError as e:  # e.g. an integer with thousands of digits
         raise TaskError(f"task file has a value AgentBox cannot read: {e}") from None
     return parse_task(data)
+
+
+def _no_constant(name: str) -> None:
+    # Python accepts NaN and Infinity, which are not JSON: the trace would not be either.
+    raise TaskError(f"task file is not valid JSON: {name} is not a JSON value")
+
+
+def _unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    data: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in data:  # JSON readers disagree on which one wins, so neither does
+            raise TaskError(f"task file gives the key {key!r} twice in one object")
+        data[key] = value
+    return data
 
 
 def parse_task(data: Any) -> Task:
@@ -94,6 +110,8 @@ def _parse_workspace_files(raw: Any) -> dict[str, str]:
     files: dict[str, str] = {}
     total = 0
     for key, content in raw.items():
+        if isinstance(key, str) and key.endswith("/"):
+            raise TaskError(f"workspace_files key {key!r} ends with '/': a key names a file")
         try:
             rel = normalize_workspace_path(key)
         except PathError as e:

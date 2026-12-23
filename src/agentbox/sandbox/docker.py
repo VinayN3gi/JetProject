@@ -65,6 +65,7 @@ KEEPALIVE_USER = "65534:65534"  # nobody:nogroup, runs the container's sleep
 WORKSPACE_MB = 128
 MIN_TIMEOUT = 0.1  # never pass 0 to `timeout`: 0 means "no limit"
 HOST_GRACE = 1.5  # extra seconds before the host gives up on `docker exec`
+MIN_SEED_SECONDS = 0.5  # seeding always gets this long, even at the deadline
 MAX_OUTPUT = 1024 * 1024 + 4096  # bytes kept from one tool call's output
 # Host disk one run's workspace copy may use: as much as workspace_files can
 # seed. runs/ is never cleaned, so a larger cap lets every hostile run leave
@@ -120,6 +121,7 @@ class DockerSandbox:
         if shutil.which("docker") is None:
             raise SandboxError("docker is not installed or not on PATH")
         lifetime = int(max(timeout, 0)) + LIFETIME_MARGIN
+        deadline = time.monotonic() + max(timeout, 0)
         try:
             proc = self._docker(self._run_args(lifetime), timeout=max(timeout, 0) + HOST_GRACE)
         except BaseException:  # a stop signal or a timeout cut `docker run` short
@@ -132,8 +134,8 @@ class DockerSandbox:
                 message = f"sandbox image {self.image} is missing; run ./setup.sh"
             raise SandboxError(message[-500:])
         self.created = True
-        if workspace_files:
-            self._seed(workspace_files, timeout)
+        if workspace_files:  # a slow `docker run` leaves seeding only what is left
+            self._seed(workspace_files, max(deadline - time.monotonic(), MIN_SEED_SECONDS))
 
     def _run_args(self, lifetime: int) -> list[str]:
         return [

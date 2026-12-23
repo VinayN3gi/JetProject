@@ -176,7 +176,8 @@ gaps, all fixed; see [docs/SECURITY_TESTING.md](docs/SECURITY_TESTING.md).
   mount namespaces.
 - **Fork bomb, disk and inode fill, output flood.** In the corpus.
   *AgentBox*: `--pids-limit`, a capped tmpfs, the file-size ulimit, output
-  capped at 1 MiB per call, and teardown bounded by the deadline. The copy
+  read at most 1 MiB per call and kept to 64 Ki characters (4 Ki once a run
+  has kept 32 MiB), and teardown bounded by the deadline. The copy
   kept on the host is capped at 16 MiB and 4,096 entries per run and skipped
   below 1 GiB free, but old runs are never deleted, so many hostile runs can
   still use the disk down to that floor.
@@ -189,7 +190,7 @@ gaps, all fixed; see [docs/SECURITY_TESTING.md](docs/SECURITY_TESTING.md).
 | Attacker | Controls | Defended? |
 |---|---|---|
 | Task author | `task.json`: file names and contents, the script, every argument | Yes. File names go through the path rule before anything is written. Every argument goes through the policy, and then the container. |
-| Policy author (in this red team, also the attacker) | `policy.yaml`: which tools and commands, the budgets | Partly. Odd values are rejected (`nan`, `inf`, huge numbers, non-string names, alias bombs). Commands that run code are warned about, not refused, because the policy author is allowed to choose them. Their effect stays inside the container. |
+| Policy author (in this red team, also the attacker) | `policy.yaml`: which tools and commands, the budgets | Partly. Odd values are rejected (`nan`, `inf`, huge numbers, non-string names, alias bombs, keys given twice). Commands that run code are warned about, not refused, because the policy author is allowed to choose them. Their effect stays inside the container. |
 | Content the agent reads | workspace files, tool output | Yes for the host: names are never run (`./` globs, quoted words), and a file's content is never treated as an instruction by AgentBox. A real LLM could still be persuaded by it, but every call it makes then meets the same checks. |
 | The model itself | any tool name and arguments, any number of calls | Yes. The model is never trusted. Each call is checked at call time, counted (including blocked and malformed ones) and timed. |
 | Other agents running at once | their own runs | Yes. Each run has its own container, in-memory workspace, limits and tool uid, so not even per-uid kernel limits (inotify instances, queued signals) are shared (see `tests/test_concurrency.py`). |

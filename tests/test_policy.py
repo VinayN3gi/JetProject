@@ -128,6 +128,21 @@ class LoadPolicyTest(unittest.TestCase):
         with self.assertRaises(PolicyError):  # still no boolean anywhere it would count
             load_policy(self.write("budget:\n  max_tool_calls: true\n"))
 
+    def test_a_key_given_twice_is_an_error(self):
+        looks_strict = (
+            "tools:\n  allowed: [shell]\n  shell:\n    allowed_commands: [ls]\n"
+            "budget:\n  max_tool_calls: 1\n"
+        )
+        for extra in ("tools:\n  allowed: [shell, write_file]\n",  # top level
+                      "  max_tool_calls: 9999\n",                  # nested
+                      ):
+            with self.subTest(extra=extra), self.assertRaisesRegex(PolicyError, "given twice"):
+                load_policy(self.write(looks_strict + extra))
+        merged = load_policy(self.write(
+            "defaults: &d {max_tool_calls: 5, max_seconds: 9}\nbudget:\n  <<: *d\n  max_tool_calls: 3\n"
+        ))
+        self.assertEqual((merged.max_tool_calls, merged.max_seconds), (3, 9))  # merges still work
+
     def test_huge_time_budgets_are_rejected_before_any_timeout(self):
         for text in ("1.0e+20", "1000000000000", "86400.5"):
             with self.subTest(text=text), self.assertRaisesRegex(PolicyError, "at most 86400"):

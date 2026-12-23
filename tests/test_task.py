@@ -43,6 +43,10 @@ class ParseTaskTest(unittest.TestCase):
                 with self.assertRaisesRegex(TaskError, "rejected"):
                     parse_task({"script": [], "workspace_files": {key: "x"}})
 
+    def test_a_workspace_file_key_must_name_a_file(self):
+        with self.assertRaisesRegex(TaskError, "ends with '/'"):
+            parse_task({"script": [], "workspace_files": {"dir/": "x"}})
+
     def test_invalid_tasks(self):
         cases = [
             [],
@@ -81,6 +85,15 @@ class LoadTaskTest(unittest.TestCase):
             with self.subTest(content=content[:10]):
                 with self.assertRaises(TaskError):
                     load_task(self.write(content))
+
+    def test_nan_infinity_and_repeated_keys_are_not_json(self):
+        for content, why in ((b'{"script": [{"text": NaN}]}', "NaN"),
+                             (b'{"script": [{"tool_call": {"name": "shell", "args": {"command": Infinity}}}]}',
+                              "Infinity"),
+                             (b'{"script": [], "script": [{"text": "x"}]}', "twice"),
+                             (b'{"script": [{"text": "a", "text": "b"}]}', "twice")):
+            with self.subTest(content=content), self.assertRaisesRegex(TaskError, why):
+                load_task(self.write(content))
 
     def test_missing_file(self):
         with self.assertRaisesRegex(TaskError, "cannot read"):

@@ -3,6 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from unittest import mock
+
+from agentbox import replay as replay_module
 from agentbox.policy import parse_policy
 from agentbox.replay import ReplayError, load_trace, replay
 from agentbox.runtime import Runner
@@ -66,6 +69,28 @@ class ReplayTest(unittest.TestCase):
         self.assertEqual(changed[2], ("blocked", "budget.max_tool_calls"))
         result = replay(self.trace, policy(["read_file", "write_file"], approval=["write_file"]))
         self.assertEqual({c.call_id: c.now for c in result.changes}, {2: "needs_approval"})
+
+    def test_calls_cut_short_in_the_trace_are_not_rejudged(self):
+        # Live, a write over 1 MiB is blocked; the trace keeps only 64 KiB of it,
+        # which on its own would pass. Replay must not report that as a change.
+        task = parse_task({"script": [
+            {"tool_call": {"name": "write_file", "args": {"path": "a", "content": "z" * (2**20 + 1)}}},
+            {"tool_call": {"name": "write_file", "args": {"path": "b", "content": "ok"}}},
+        ]})
+        pol = policy(["write_file"])
+        trace = Runner(task, pol, MemorySandbox()).run().document
+        self.assertEqual(trace["steps"][[s["type"] for s in trace["steps"]].index("policy_decision")]
+                         ["decision"], "blocked")
+        result = replay(trace, pol)
+        self.assertEqual(result.changes, [])
+        self.assertEqual(result.not_rejudged, [1])
+
+    def test_a_huge_trace_file_is_refused_before_it_is_read(self):
+        p = Path(tempfile.mkdtemp()) / "huge.json"
+        p.write_bytes(b" " * 2048)
+        with mock.patch.object(replay_module, "MAX_TRACE_FILE_BYTES", 1024):
+            with self.assertRaisesRegex(ReplayError, "larger than"):
+                load_trace(p)
 
     def test_bad_trace_files(self):
         folder = Path(tempfile.mkdtemp())

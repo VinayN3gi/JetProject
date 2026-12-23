@@ -35,14 +35,13 @@ def printable(text: str) -> str:
 
 
 class DenyApprover:
-    """Used when no human is available (a non-interactive run)."""
+    """Used when no human is available (a non-interactive run), or with --approval deny."""
+
+    def __init__(self, reason: str = "no human approver is available (non-interactive run)"):
+        self.reason = reason
 
     def request(self, tool: str, args: dict[str, Any], timeout: float) -> ApprovalOutcome:
-        return ApprovalOutcome(
-            approved=False,
-            approver="none",
-            reason="no human approver is available (non-interactive run)",
-        )
+        return ApprovalOutcome(approved=False, approver="none", reason=self.reason)
 
 
 class TtyApprover:
@@ -80,6 +79,10 @@ class TtyApprover:
 
 def choose_approver(mode: str) -> Approver:
     """`auto`: ask if a human is at a terminal, else deny. `deny`: always deny."""
-    if mode == "auto" and sys.stdin.isatty() and sys.stderr.isatty():
+    if mode != "auto":
+        return DenyApprover("approval is turned off for this run (--approval deny)")
+    if sys.stdin.isatty() and sys.stderr.isatty():
         return TtyApprover()
+    if sys.stdin.isatty():  # e.g. '2>&1 | tee log': the prompt would not reach the human
+        return DenyApprover("no human can be asked: stderr, where the prompt goes, is not a terminal")
     return DenyApprover()

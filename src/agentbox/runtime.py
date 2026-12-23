@@ -36,6 +36,11 @@ from agentbox.task import Task
 from agentbox.trace import Trace, clip, clip_value
 
 MAX_RESULT_CHARS = 64 * 1024  # longest tool result the agent (and trace) gets
+# All results of one run together: past this, each result keeps only its start,
+# so thousands of big outputs cannot grow the host process or the trace file
+# without bound (the task file, the other source of trace text, is capped).
+MAX_RESULTS_TOTAL_CHARS = 32 * 1024 * 1024
+SHORT_RESULT_CHARS = 4 * 1024
 
 
 def new_run_id() -> str:
@@ -83,6 +88,7 @@ class Runner:
         self._started = started
         self.tool_calls = 0
         self.history: list[dict[str, Any]] = []
+        self._result_chars = 0  # result text kept so far, for MAX_RESULTS_TOTAL_CHARS
 
     # -- timing -------------------------------------------------------------
 
@@ -192,11 +198,15 @@ class Runner:
         """Handle one tool call. Returns (status, reason) if the run must stop."""
         name = turn.name if isinstance(turn.name, str) else None
         args = clip_value(turn.args)
+        # Replay must not judge a shortened copy as if it were the real call.
+        cut = {"args_truncated": True} if args is not turn.args and args != turn.args else {}
+        raw = {} if turn.raw is None else {"raw": clip_value(turn.raw)}
         self.trace.record(
             "llm",
             turn=turn_number,
             output=clip(turn.text or "")[0],
             tool_call={"name": clip_value(turn.name), "args": args},
+            **raw,
         )
 
         # Once the budget is used up, the next call is not made at all: it is in
@@ -220,7 +230,9 @@ class Runner:
                 "tool_call": {"name": turn.name, "args": turn.args},
             }
         )
-        self.trace.record("tool_call", call_id=call_id, turn=turn_number, tool=name, args=args)
+        self.trace.record(
+            "tool_call", call_id=call_id, turn=turn_number, tool=name, args=args, **cut
+        )
 
         ctx = CallContext(call_number=call_id, elapsed=self._elapsed())
         decision, prepared = self.engine.evaluate(turn, ctx)
@@ -305,7 +317,9 @@ class Runner:
     def _record_result(
         self, call_id: int, prepared: PreparedCall, outcome: ToolOutcome, executed: bool
     ) -> None:
-        result, clipped = clip(outcome.output, MAX_RESULT_CHARS)
+        full = self._result_chars < MAX_RESULTS_TOTAL_CHARS
+        result, clipped = clip(outcome.output, MAX_RESULT_CHARS if full else SHORT_RESULT_CHARS)
+        self._result_chars += len(result)
         step: dict[str, Any] = {
             "call_id": call_id,
             "result": result,

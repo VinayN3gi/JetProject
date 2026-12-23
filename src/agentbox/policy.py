@@ -58,11 +58,32 @@ RUNS_ANYTHING = {
 
 
 class PolicyLoader(yaml.SafeLoader):
-    """yaml.SafeLoader, except that yes/no/on/off/true/false stay strings.
+    """yaml.SafeLoader, except that yes/no/on/off/true/false stay strings and
+    a key given twice is an error.
 
     No policy field is a boolean, and `true`, `false` and `yes` are real
     command names: `allowed_commands: [ls, true]` must mean the command.
+    YAML requires unique keys, but PyYAML keeps the last one silently, so a
+    policy that reads as strict at the top could be loosened further down.
     """
+
+    def construct_mapping(self, node, deep=False):
+        seen = set()
+        for key_node, _ in node.value:
+            if key_node.tag == "tag:yaml.org,2002:merge":
+                continue  # '<<' merges are allowed: an explicit key overrides them
+            key = self.construct_object(key_node, deep=deep)
+            try:
+                repeated = key in seen
+                seen.add(key)
+            except TypeError:
+                continue  # an unhashable key: the base class reports it
+            if repeated:
+                raise yaml.constructor.ConstructorError(
+                    None, None, "a key is given twice (YAML keys must be unique)",
+                    key_node.start_mark,
+                )
+        return super().construct_mapping(node, deep=deep)
 
 
 PolicyLoader.yaml_implicit_resolvers = {

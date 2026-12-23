@@ -8,6 +8,9 @@ import unittest
 from agentbox.approval import ApprovalOutcome
 from agentbox.errors import RunStopped, SandboxError
 from agentbox.policy import parse_policy
+from unittest import mock
+
+from agentbox import runtime
 from agentbox.runtime import Runner
 from agentbox.sandbox import ToolOutcome
 from agentbox.sandbox.memory import MemorySandbox
@@ -174,6 +177,14 @@ class BudgetTest(unittest.TestCase):
         self.assertEqual(len(llm), 4)  # the 4th request is still recorded as model output
         end = steps_of(result, "run_end")[0]
         self.assertIn("budget of 3 is used up", end["reason"])
+
+    def test_a_tool_call_with_bad_text_still_counts(self):
+        bad = {"text": 5, "tool_call": {"name": "read_file", "args": {"path": "a"}}}
+        result = run([bad, call("read_file", path="a")], {**ALL_TOOLS, "budget": {"max_tool_calls": 1}},
+                     files={"a": "x"})
+        self.assertEqual(result.status, "budget_exceeded")
+        self.assertEqual(len(steps_of(result, "tool_call")), 1)
+        self.assertEqual(steps_of(result, "llm")[0]["raw"], bad)
 
     def test_malformed_tool_calls_count_too(self):
         policy = {"tools": {"allowed": []}, "budget": {"max_tool_calls": 2}}
@@ -343,6 +354,22 @@ class RobustnessTest(unittest.TestCase):
         self.assertEqual(len(res), 1)
         self.assertFalse(res[0]["executed"])
         self.assertEqual(sandbox.files, {})
+
+    def test_results_of_a_whole_run_are_capped(self):
+        big = "x" * 100_000
+        with mock.patch.object(runtime, "MAX_RESULTS_TOTAL_CHARS", 150_000):
+            result = run([call("read_file", path="big")] * 5, files={"big": big})
+        sizes = [len(s["result"]) for s in steps_of(result, "tool_result")]
+        self.assertEqual(len(sizes), 5)
+        self.assertTrue(all(n > runtime.MAX_RESULT_CHARS for n in sizes[:3]), sizes)  # 64 Ki + note
+        self.assertTrue(all(n < runtime.SHORT_RESULT_CHARS + 100 for n in sizes[3:]), sizes)
+        self.assertTrue(all(s.get("truncated") for s in steps_of(result, "tool_result")))
+
+    def test_cut_arguments_are_flagged(self):
+        big = "y" * 100_000
+        result = run([call("write_file", path="a", content=big), call("write_file", path="b", content="s")])
+        flags = [s.get("args_truncated") for s in steps_of(result, "tool_call")]
+        self.assertEqual(flags, [True, None])
 
     def test_huge_tool_output_is_truncated(self):
         result = run([call("read_file", path="big")], files={"big": "x" * 200_000})

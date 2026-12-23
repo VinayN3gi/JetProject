@@ -135,6 +135,9 @@ def cmd_replay(args: argparse.Namespace) -> int:
     for c in result.changes:
         print(f"  call {c.call_id} ({printable(str(c.tool))}): {c.was} -> {c.now} "
               f"[{c.now_rule}] {printable(c.now_reason)}")
+    for call_id in result.not_rejudged:
+        print(f"  call {call_id}: not re-judged: its arguments were too long to keep whole "
+              "in the trace")
     if result.time_budget_not_replayed:
         print("  (the time budget is not replayed: the trace does not record per-call timing)")
     if args.out:

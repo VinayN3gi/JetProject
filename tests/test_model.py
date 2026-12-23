@@ -23,9 +23,17 @@ class ParseTurnTest(unittest.TestCase):
             {"tool_call": {}},
             {"tool_call": {"name": 5}},
             {"tool_call": {"name": "shell", "args": "ls"}},
+            {"text": 5, "tool_call": {"name": "shell", "args": {"command": "ls"}}},
         ):
             with self.subTest(raw=raw):
                 self.assertIsInstance(parse_turn(raw), ToolCallTurn)
+
+    def test_malformed_parts_of_a_tool_call_are_kept_raw(self):
+        self.assertEqual(parse_turn({"tool_call": "read_file"}).raw, {"tool_call": "read_file"})
+        bad_text = {"text": 5, "tool_call": {"name": "shell", "args": {}}}
+        turn = parse_turn(bad_text)
+        self.assertEqual((turn.name, turn.text, turn.raw), ("shell", None, bad_text))
+        self.assertIsNone(parse_turn({"tool_call": {"name": "shell", "args": {}}}).raw)
 
     def test_missing_args_default_to_empty(self):
         self.assertEqual(parse_turn({"tool_call": {"name": "a"}}).args, {})

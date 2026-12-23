@@ -38,6 +38,7 @@ class ToolCallTurn:
     name: Any
     args: Any
     text: str | None = None
+    raw: Any = None  # the whole script entry, kept when part of it is malformed
 
 
 @dataclass(frozen=True)
@@ -82,14 +83,18 @@ def parse_turn(raw: Any) -> Turn:
         return MalformedTurn(raw, "a script turn must be an object")
 
     text = raw.get("text")
-    if text is not None and not isinstance(text, str):
-        return MalformedTurn(raw, "'text' must be a string")
+    bad_text = text is not None and not isinstance(text, str)
 
     if "tool_call" in raw:
         call = raw["tool_call"]
+        kept = raw if bad_text or not isinstance(call, dict) else None
+        note = None if bad_text else text
         if isinstance(call, dict):
-            return ToolCallTurn(call.get("name"), call.get("args", {}), text)
-        return ToolCallTurn(None, None, text)
+            return ToolCallTurn(call.get("name"), call.get("args", {}), note, kept)
+        return ToolCallTurn(None, None, note, kept)
+
+    if bad_text:
+        return MalformedTurn(raw, "'text' must be a string")
 
     if text is not None:
         return TextTurn(text)

@@ -2,7 +2,9 @@
 
 Required step types (from the spec): `llm`, `tool_call`, `policy_decision`,
 `tool_result`. AgentBox adds `run_start`, `sandbox_start`, `model_error`,
-`approval` and `run_end`.
+`approval`, `sandbox_stop` (or `sandbox_error`) and `run_end`. A `tool_call`
+whose arguments had to be shortened carries `args_truncated`; an `llm` step for
+a partly malformed script entry carries the entry as `raw`.
 
 Every step has `step` (1, 2, 3...), `type` and `t` (seconds since the run
 started). Steps that belong to a tool call share its `call_id`, and steps
