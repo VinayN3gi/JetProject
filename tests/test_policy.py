@@ -106,6 +106,14 @@ class ParsePolicyTest(unittest.TestCase):
         self.assertEqual(len(warned), 2)
         self.assertTrue(any("'python3'" in w for w in warned))
 
+    def test_wrapper_commands_warn_too(self):
+        """Commands whose arguments name another program make the allowlist meaningless."""
+        wrappers = ["env", "xargs", "chroot", "chrt", "flock", "ionice", "nsenter", "prlimit", "run-parts",
+                    "script", "setarch", "setpriv", "start-stop-daemon", "taskset", "unshare"]
+        p = parse_policy({"tools": {"allowed": ["shell"], "shell": {"allowed_commands": wrappers}}})
+        for name in wrappers:
+            self.assertTrue(any(f"'{name}'" in w and "can run other programs" in w for w in p.warnings), name)
+
     def test_duplicates_removed(self):
         p = parse_policy({"tools": {"allowed": ["shell", "shell"]}})
         self.assertEqual(p.allowed_tools, ("shell",))

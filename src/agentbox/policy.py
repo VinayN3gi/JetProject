@@ -53,6 +53,8 @@ RUNS_ANYTHING = {
     "python", "python3", "perl", "ruby", "node", "php", "lua",
     "awk", "gawk", "mawk", "sed",
     "env", "xargs", "find", "timeout", "nice", "nohup", "stdbuf", "setsid",
+    "chroot", "chrt", "flock", "ionice", "linux32", "linux64", "nsenter", "prlimit",
+    "run-parts", "script", "setarch", "setpriv", "start-stop-daemon", "taskset", "unshare",
     "exec", "eval", "command", "sudo", "su", "git", "make", "vi", "vim",
 }
 

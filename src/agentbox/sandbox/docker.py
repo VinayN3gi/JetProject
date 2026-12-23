@@ -29,6 +29,11 @@ processes but never the container itself. The kernel counts some limits per
 uid on the whole machine (inotify instances, queued signals), so a uid of its
 own also keeps one agent from using up another agent's share.
 
+A tool process has the same uid as the `run-tool` that supervises it, so
+python3 can kill run-tool and stay behind. After a call that ended by a signal,
+and always before the workspace copy, the host asks Docker which processes are
+left (`_reap`): they are killed, or the whole container is.
+
 Because the workspace is never shared with the host while the agent runs,
 nothing the agent creates (a symlink to the canary, a FIFO, a hardlink) can
 trick host code. When the run ends, a *snapshot* of the workspace is copied
@@ -78,13 +83,34 @@ SNAPSHOT_MAX_BYTES = 16 * 1024 * 1024
 SNAPSHOT_MAX_ENTRIES = 4_096
 SNAPSHOT_MIN_FREE = 1024 * 1024 * 1024  # no copy at all if it would leave less free on the host
 SNAPSHOT_MAX_SECONDS = 10  # the most the workspace copy may take, however early the run ends
+# Bytes read from the container for one copy: a full workspace plus tar headers.
+# tarfile reads a member's long name into memory whole, whatever size it claims.
+SNAPSHOT_MAX_STREAM = 160 * 1024 * 1024
 SNAPSHOT_MAX_DEPTH = 64  # directory levels copied out; anything deeper is skipped
 MAX_NOTES = 20  # snapshot notes kept in the trace; the rest are only counted
 REMOVE_WAIT = 1.5  # seconds to wait for `docker rm`; it finishes in the background after that
 REMOVE_MIN_WAIT = 0.3  # ...but at least this long, even when the run is out of time
+DISCARD_WAIT = 1.0  # seconds to wait for each `docker rm` of a half-started container
+REAP_SECONDS = 1.0  # getting rid of leftover tool processes may always take this long...
+REAP_MAX = 5.0  # ...and up to this long while the run has time left (Docker may be slow)
 DISCARD_RETRY = 0.5  # seconds between the two removals of a half-started container
 _removers: list[subprocess.Popen] = []  # `docker rm` processes still finishing
 LIFETIME_MARGIN = 60  # seconds a container may outlive its run before removing itself
+
+
+class _LimitedStream:
+    """The container's tar stream, cut off after SNAPSHOT_MAX_STREAM bytes."""
+
+    def __init__(self, stream):
+        self._stream = stream
+        self._left = SNAPSHOT_MAX_STREAM
+
+    def read(self, size: int) -> bytes:
+        data = self._stream.read(size)
+        self._left -= len(data)
+        if self._left < 0:
+            raise OSError("the workspace archive is too large")
+        return data
 
 
 def _short(name: str) -> str:
@@ -194,7 +220,10 @@ class DockerSandbox:
         deadline = time.monotonic() + timeout
         try:
             if self.created and not self.broken:
-                self._snapshot(max(0.5, min(timeout - REMOVE_MIN_WAIT, SNAPSHOT_MAX_SECONDS)))
+                self._reap(timeout)  # nothing may change the workspace, or the copy, while it is read
+            if self.created and not self.broken:
+                left = deadline - time.monotonic()
+                self._snapshot(max(0.5, min(left - REMOVE_MIN_WAIT, SNAPSHOT_MAX_SECONDS)))
         finally:
             if self.created and not self.broken:  # a broken sandbox was removed already
                 left = deadline - time.monotonic()
@@ -209,9 +238,9 @@ class DockerSandbox:
         removing it is safe; a second try catches a container the daemon
         finished creating after the first one.
         """
-        self._remove_container()
+        self._remove_container(DISCARD_WAIT)
         time.sleep(DISCARD_RETRY)
-        self._remove_container()
+        self._remove_container(DISCARD_WAIT)
 
     def _remove_container(self, wait: float = REMOVE_WAIT) -> None:
         """Remove the container, but never hold the run up for long.
@@ -230,6 +259,39 @@ class DockerSandbox:
             proc.wait(timeout=wait)
         except subprocess.TimeoutExpired:
             _removers.append(proc)
+
+    def _tool_processes(self, timeout: float) -> int | None:
+        """How many of this run's tool processes are alive, as the host sees it."""
+        try:
+            proc = self._docker(["top", self.container, "-eo", "pid,uid"], timeout)
+        except SandboxError:
+            return None
+        if proc.returncode != 0:
+            return None
+        return sum(line.split()[1:2] == [str(self.uid)] for line in proc.stdout.splitlines())
+
+    def _reap(self, time_left: float) -> None:
+        """Kill tool processes that outlived their call; failing that, the container.
+
+        One `kill -9 -1` ends them all at once, but a process that is still
+        running can kill the killer first, so look again until none is left.
+        """
+        deadline = time.monotonic() + max(REAP_SECONDS, min(REAP_MAX, time_left))
+        while (left := deadline - time.monotonic()) > 0:
+            alive = self._tool_processes(left)
+            if alive == 0:
+                return
+            try:
+                self._docker(
+                    ["exec", "--user", self.user, self.container, "sh", "-c", "kill -9 -1"],
+                    max(deadline - time.monotonic(), MIN_TIMEOUT),
+                )
+            except SandboxError:
+                break
+            if alive is None:  # no `docker top` here (it needs the host's ps): killed blindly
+                return
+        self.broken = "a process outlived its tool call and could not be killed; the sandbox was shut down"
+        self._remove_container()
 
     def info(self) -> dict:
         info = {
@@ -333,7 +395,7 @@ class DockerSandbox:
         actually written in `written`: any skip, for whatever reason, shows.
         """
         total = wanted = written = 0
-        with tarfile.open(fileobj=stream, mode="r|") as tar:
+        with tarfile.open(fileobj=_LimitedStream(stream), mode="r|") as tar:
             for member in tar:
                 if time.monotonic() > deadline:  # writing on the host is timed too
                     self.snapshot_notes.append("snapshot incomplete: time limit")
@@ -380,13 +442,15 @@ class DockerSandbox:
 
     # -- tools --------------------------------------------------------------
 
+    # -I: Python ignores the agent's own ~/.local (HOME is /tmp), where a .pth
+    # file planted by an earlier call would otherwise run inside the file tools.
     def read_file(self, path: str, timeout: float) -> ToolOutcome:
-        code, out, truncated, timed_out = self._exec(["python3", FSOPS, "read", path], timeout)
+        code, out, truncated, timed_out = self._exec(["python3", "-I", FSOPS, "read", path], timeout)
         return self._outcome(code, out, truncated, timed_out, exit_code=False)
 
     def write_file(self, path: str, content: str, timeout: float) -> ToolOutcome:
         code, out, truncated, timed_out = self._exec(
-            ["python3", FSOPS, "write", path], timeout, stdin=content.encode("utf-8")
+            ["python3", "-I", FSOPS, "write", path], timeout, stdin=content.encode("utf-8")
         )
         return self._outcome(code, out, truncated, timed_out, exit_code=False)
 
@@ -471,6 +535,8 @@ class DockerSandbox:
             return None, bytes(output), truncated, True
         elapsed = time.monotonic() - started
         timed_out = proc.returncode in (124, 137) and elapsed >= limit
+        if proc.returncode > 128:  # ended by a signal: maybe run-tool, before it cleaned up
+            self._reap(timeout - elapsed)
         return proc.returncode, bytes(output), truncated, timed_out
 
     def _docker(self, args: list[str], timeout: float) -> subprocess.CompletedProcess:

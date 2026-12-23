@@ -128,6 +128,9 @@ class Runner:
                 # 2 seconds past the deadline (at least half a second).
                 self.sandbox.close(timeout=max(0.5, self._remaining() + 2))
                 self.trace.record("sandbox_stop", **self._sandbox_info())
+            except (RunStopped, KeyboardInterrupt) as e:  # stopped while cleaning up
+                status, reason = "stopped", str(e) or "interrupted (SIGINT)"
+                self.trace.record("sandbox_error", error=f"closing the sandbox was cut short: {reason}")
             except Exception as e:
                 self.trace.record("sandbox_error", error=f"closing the sandbox failed: {e}")
 

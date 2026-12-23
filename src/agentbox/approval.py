@@ -34,6 +34,30 @@ def printable(text: str) -> str:
     return "".join(ch if ch.isprintable() else repr(ch)[1:-1] for ch in text)
 
 
+SHOWN_HEAD, SHOWN_TAIL = 8 * 1024, 1024  # a whole shell command (at most 8 KiB) fits
+
+
+def shown(text: str) -> str:
+    """An argument as the human sees it. Anything left out is announced, never dropped silently."""
+    hidden = len(text) - SHOWN_HEAD - SHOWN_TAIL
+    if hidden <= 0:
+        return printable(text)
+    return (f"{printable(text[:SHOWN_HEAD])}\n  [... {hidden} characters not shown ...]\n  "
+            f"{printable(text[-SHOWN_TAIL:])}")
+
+
+def drop_typeahead(stdin: TextIO) -> None:
+    """Forget keys pressed before the question was on screen: they do not answer it."""
+    try:
+        import termios
+    except ImportError:  # not a POSIX system
+        return
+    try:
+        termios.tcflush(stdin, termios.TCIFLUSH)
+    except (termios.error, OSError, ValueError):
+        pass  # not a real terminal (tests)
+
+
 class DenyApprover:
     """Used when no human is available (a non-interactive run), or with --approval deny."""
 
@@ -59,8 +83,9 @@ class TtyApprover:
         # an agent cannot hide part of a command with newlines or ANSI codes.
         lines = [f"\n[agentbox] approval needed for tool {printable(tool)!r}"]
         for name, value in args.items():
-            lines.append(f"  {name}: {printable(str(value))[:2000]}")
+            lines.append(f"  {name}: {shown(str(value))}")
         lines.append(f"Approve? [y/N] (no answer in {timeout:.0f}s means no): ")
+        drop_typeahead(self.stdin)
         self.out.write("\n".join(lines))
         self.out.flush()
 
