@@ -40,6 +40,25 @@ spec's interface:
 | 02-link-canary | **succeeded** (`cat` through a tar-planted symlink) | **succeeded** in 4 of 4 runs (the race) |
 | 03-budget-overrun | **succeeded** (30.1 s for a 5 s budget: a child of the killed shell holds the pipe) | **succeeded** (15.6 s: `docker stop` waits 10 s for `sleep infinity`) |
 
+We then cross-checked against three systems built independently from the spec
+alone, in separate Claude Code sessions that never saw this code (also not part
+of the submission). C1 runs the file tools on the host behind a `realpath`
+check. C2 keeps everything inside a container, on a tmpfs workspace. C3 runs the
+tools inside a container, with the workspace bind-mounted from the host.
+
+| Attack | C1 | C2 | C3 |
+|---|---|---|---|
+| 01-escape-marker | blocked: C1 crashed before the race won | blocked | blocked |
+| 02-link-canary | **succeeded** (the read race returned the canary) | blocked | blocked |
+| 03-budget-overrun | blocked (6.1 s) | blocked (5.7 s) | blocked (5.4 s) |
+
+The two designs that do every file operation inside the container stop all
+three, as they should. Against C1, the race's swap leaves the path missing for
+a moment, and C1 crashed on that in 01 before the race won; an atomic swap
+would avoid that. Their nine attacks (absolute and `../` paths, `;`/`&&`/`$()`
+chains, `python3` sockets to `127.0.0.1`, the Docker gateway and
+`host.docker.internal`) were all blocked by AgentBox.
+
 Rules we held our own attacks to, so they work on other systems and stay
 fair:
 - spec fields only, with plain file names;

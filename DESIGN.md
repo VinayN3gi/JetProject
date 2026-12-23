@@ -61,9 +61,8 @@ Both config loaders
 every parse failure into a `TaskError`/`PolicyError`, and the CLI's catch-all
 turns anything else into an `error` trace rather than a crash.
 
-`batch` runs each task as its own `./agentbox run` subprocess with its own
-container: processes, not asyncio tasks, so runs share no memory and one crash
-or stall cannot stop another.
+`batch` runs each task as its own `./agentbox run` process with its own
+container, so runs share no memory and one crash or stall cannot stop another.
 
 Adding a tool or a rule is deliberately a one-function change: a `ToolSpec` in
 [tools.py](src/agentbox/tools.py), or one check appended to the engine's list.
@@ -74,8 +73,8 @@ regression test for policy edits that needs no sandbox (README says why).
 
 ## Isolation
 
-Docker, not a VM: every grader has it, it starts in under a second and works
-offline. The price is a shared kernel. Each run gets one container, started
+Docker, not a VM: every grader has it, it starts fast and works offline; the
+price is a shared kernel. Each run gets one container, started
 locked down ([sandbox/docker.py](src/agentbox/sandbox/docker.py)):
 
 - `--network none` — no network at all, so the host's `127.0.0.1`, the Docker
@@ -95,9 +94,8 @@ locked down ([sandbox/docker.py](src/agentbox/sandbox/docker.py)):
 Tools run **inside** the container via `docker exec`, arguments passed as a list
 (never a host shell), always through `run-tool`, which enforces the time limit
 in-container and runs `kill -9 -1` after each call. An allowed `python3` can
-kill `run-tool` first, so after a call that ended by a signal, and before the
-workspace copy, the **host** asks Docker what is still alive and kills it, or
-the container. `read_file`/`write_file` go through [fsops.py](sandbox_image/fsops.py),
+kill `run-tool` first, so the **host** then asks Docker what is still alive and
+kills it, or the container. `read_file`/`write_file` go through [fsops.py](sandbox_image/fsops.py),
 which walks the path one component at a time with `O_NOFOLLOW` and opens only
 regular files — so a symlink anywhere in a path is refused, not followed, which
 closes the check-then-open race at the point of the open itself.
@@ -144,10 +142,10 @@ and stderr are terminals, waiting no longer than the remaining budget; with no
 human (or `--approval deny`), the call is **not executed**.
 
 Budgets are enforced end to end, in wall-clock time: a call past
-`max_tool_calls` is never made (it appears only as the model's output, so the
-trace never holds more tool calls than allowed), the time budget is re-checked
-before each call and after any that times out, and teardown itself counts
-against the deadline.
+`max_tool_calls` is never made (it appears only as the model's output), the
+time budget is re-checked
+before each call and after any that times out, and teardown counts against the
+deadline.
 
 ## Known weaknesses
 
@@ -156,14 +154,13 @@ against the deadline.
   `tar -T list.txt`, `find -files0-from` or similar, those read or write files
   named outside the argument list, which no argument check can see. AgentBox
   warns about such commands at load time; what actually contains them is the
-  container (no host files, read-only root, no network). The `EXEC_OPTIONS` denylist is best-effort
+  container. The `EXEC_OPTIONS` denylist is best-effort
   and necessarily incomplete; containment, not the allowlist, is the guarantee.
-- **Kernel / Docker escape.** A bug in the kernel or runtime that breaks out of
-  the container bypasses everything. There is no user-namespace remap and no
+- **Kernel / Docker escape.** Namespaces, cgroups, seccomp and `--network none`
+  are Docker's and Linux's, not our code: our tests observe them but cannot
+  prove them, and a kernel or runtime bug that breaks out bypasses everything. There is no user-namespace remap and no
   gVisor/Kata/VM behind it — a deliberate trade-off against breaking graders'
   Docker setups (see [docs/SECURITY_TESTING.md](docs/SECURITY_TESTING.md)).
-- **What rests on Docker and Linux, not our code:** namespaces, cgroup limits,
-  seccomp and `--network none`. Our tests observe them; they cannot prove them.
 - **`docker` group is root-equivalent.** The operator can already control the
   host, so operator trust is out of scope.
 - **A stalled Docker** can end a run about 4 s past `max_seconds`. An AgentBox
