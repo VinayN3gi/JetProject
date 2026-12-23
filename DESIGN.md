@@ -35,18 +35,25 @@ module:
 
 How one tool call travels:
 
-```mermaid
-flowchart LR
-    model["Model"] -->|tool call| engine["Policy engine, ordered checks"]
-    engine -->|allowed, canonical form| sandbox["DockerSandbox, docker exec run-tool"]
-    engine -->|needs approval| human{"Human at a terminal?"}
-    human -->|approved| sandbox
-    human -->|no human or denied| runtime
-    engine -->|blocked, rule and reason| runtime
-    sandbox --> box["Container: tmpfs workspace, no network"]
-    box -->|output| runtime["Runtime: result into the history"]
-    runtime -->|next turn| model
-    runtime --> trace["trace.json, every step"]
+```text
++---------------+
+|     Model     |<--------------next turn-------------+
++---------------+                                     |
+        | tool call                                   |
+        v                                             |
++---------------+                                +---------+
+| Policy engine |---blocked: rule and reason---->| Runtime |---every step---> trace.json
++---------------+                                +---------+
+   |        | needs approval                       ^     ^
+allowed     v                                      |     |
+   |    +-------+                                  |     |
+   |    | Human |---denied, or no human------------+     |
+   |    +-------+                                        |
+   |        | approved                                   |
+   v        v                                            |
++---------------+                                        |
+|   Container   |---output-------------------------------+
++---------------+
 ```
 
 Both config loaders
