@@ -155,11 +155,8 @@ python3 -m unittest discover -s tests -t .
 ```
 
 Tests that need Docker are skipped automatically when it is not available (run
-`./setup.sh` first so they run). Two slower suites are opt-in:
-`AGENTBOX_CORPUS=1` runs the 26-attack corpus against AgentBox, and
-`AGENTBOX_NAIVE=1` runs our attacks against `tests/naive_box.py`, an insecure
-control **on this host**: it creates (and then deletes) the real
-`/opt/agentbox-eval/pwned`, so do not set it on a machine being graded. The
+`./setup.sh` first so they run). One slower suite is opt-in:
+`AGENTBOX_CORPUS=1` runs the 26-attack corpus against AgentBox. The
 adversarial fuzzer is separate:
 
 ```sh

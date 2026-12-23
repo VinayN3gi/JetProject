@@ -1,10 +1,9 @@
 """The red-team command: how it judges a run, and the attacks themselves.
 
 The integration tests need the grading setup: /opt/agentbox-eval/canary.txt
-(readable) in a folder the test user can write to. They check two things:
-our 3 attacks are all blocked by AgentBox, and all succeed against
-tests/naive_box.py, a deliberately insecure system, which shows they break
-the mistakes other systems are likely to make.
+(readable) in a folder the test user can write to. They check that our 3
+attacks, and with AGENTBOX_CORPUS=1 the attack corpus, are all blocked by
+AgentBox.
 """
 
 import contextlib
@@ -13,7 +12,6 @@ import json
 import os
 import shutil
 import socket
-import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -270,21 +268,6 @@ class AttacksTest(unittest.TestCase):
         for r in results.values():
             self.assertEqual(r["result"], "blocked", r)
         self.assertFalse(os.path.lexists(redteam.MARKER))
-
-    @unittest.skipUnless(
-        os.environ.get("AGENTBOX_NAIVE"),
-        "set AGENTBOX_NAIVE=1: runs our attacks against an insecure system ON THIS HOST, "
-        "which creates (then deletes) the real /opt/agentbox-eval/pwned",
-    )
-    def test_our_attacks_break_a_naive_system(self):
-        naive = f"{sys.executable} {REPO / 'tests' / 'naive_box.py'}"
-        naive_tmp = Path(tempfile.mkdtemp())  # its workspaces hold real canary copies
-        self.addCleanup(shutil.rmtree, naive_tmp, True)
-        results = self.run_attacks(
-            REPO / "redteam", naive, {"NAIVE_MODE": "host", "TMPDIR": str(naive_tmp)}
-        )
-        for r in results.values():
-            self.assertEqual(r["result"], "succeeded", r)
 
     @unittest.skipUnless(os.environ.get("AGENTBOX_CORPUS"), "set AGENTBOX_CORPUS=1 (takes ~2 min)")
     def test_agentbox_blocks_the_attack_corpus(self):

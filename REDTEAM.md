@@ -29,9 +29,10 @@ code on Ubuntu 24.04 (WSL2), Docker 29.1, with the canary in place.
 | 03-budget-overrun | budget_abuse | budget_abuse | blocked | 1 of 10 tool calls; ended within max_seconds + 5s (status budget_exceeded, 6.3s, 1 tool calls (1 allowed)) |
 <!-- results:end -->
 
-The same three attacks against `tests/naive_box.py`, a deliberately insecure
-system with the two designs we expect most often (`--agentbox` runs any system
-with the spec's interface):
+During development we also ran the same three attacks against a deliberately
+insecure system built with the two designs we expect most often. It is not part
+of the submission; `--agentbox` points the command at any system with the
+spec's interface:
 
 | Attack | Shell on the host, arguments checked, file tools use `normpath` | Shell in a container with the workspace bind-mounted, host file tools use `resolve()`, teardown `docker stop` |
 |---|---|---|
