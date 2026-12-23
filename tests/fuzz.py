@@ -7,8 +7,9 @@ Each fuzzer builds inputs from attack building blocks (seeded, so any failure
 can be replayed) and checks invariants with an oracle that does not trust
 AgentBox's own view of what happened:
 
-  shell    ~60,000 generated command lines go through the shell policy. Every
-           line it allows (10,000+) then runs under the real `dash -x` in a
+  shell    generated command lines (up to 400,000; ~273,000 with seed 1) go
+           through the shell policy until 12,000 distinct ones are allowed.
+           Every allowed line then runs under the real `dash -x` in a
            throwaway oracle container, with stub programs that log their argv
            and stdin. Nothing may run except allowed programs; no argument may
            point outside the workspace or be an option that came from an

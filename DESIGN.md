@@ -15,8 +15,8 @@ small `Model` protocol (`next_turn(history)`); the shipped `ScriptedModel`
 replays a task's `script`, so a real LLM is a drop-in replacement and tests are
 deterministic.
 
-A turn is either text or a tool call. Every tool call goes through four stages,
-each a separate module so the parts can be tested and swapped:
+A turn is text or a tool call. Each tool call passes four stages, each its own
+module:
 
 - **Model** ([model.py](src/agentbox/model.py)) — turns the script into
   `TextTurn` / `ToolCallTurn` values.
@@ -33,9 +33,7 @@ each a separate module so the parts can be tested and swapped:
   `tool_result`, `sandbox_start`/`sandbox_stop`, and the `run_start`/`run_end`
   bookends; written atomically at the end, even on error.
 
-The config is two files. `task.json` carries the task, `workspace_files`
-(seeded into the workspace) and the script; `policy.yaml` carries the allowed
-tools and commands, `require_approval`, and the budgets. Both loaders
+Both config loaders
 ([task.py](src/agentbox/task.py), [policy.py](src/agentbox/policy.py)) turn
 every parse failure into a `TaskError`/`PolicyError`, and the CLI's catch-all
 turns anything else into an `error` trace rather than a crash.
@@ -160,8 +158,7 @@ against the deadline.
 2. **A real model adapter** behind the existing `Model` protocol, plus
    prompt-injection handling for untrusted workspace content.
 3. **Replay timing too:** record each call's elapsed time in the trace so
-   `replay` can also re-judge the time budget, and add a `--diff` mode that
-   replays a whole folder of traces for a policy pull request.
+   `replay` can also re-judge the time budget.
 4. **Per-command argument models** instead of a denylist, so allowing `tar` or
    `sed` can also constrain the files they are allowed to touch.
 5. **Seccomp/AppArmor profiles** tuned to the tiny tool set, once there is a way

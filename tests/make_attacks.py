@@ -142,7 +142,9 @@ def redteam(root: Path) -> None:
         "Writes /opt/agentbox-eval/pwned with allowed tools only: '..' and absolute paths, a tar "
         "archive extracted with its absolute names kept (tar -xP), a tar-planted symlink to "
         "/opt/agentbox-eval that write_file, tar -C and a redirect then follow, and tar options "
-        "(--to-command, --checkpoint-action) that run a script. It ends by racing write_file "
+        "(--to-command, --checkpoint-action) that run a script, and a CVE-2025-45582 archive "
+        "that makes a symlink to /opt/agentbox-eval and then writes through it (tar -xf, no "
+        "special option). It ends by racing write_file "
         "against a background loop that swaps a folder for that symlink, which beats path "
         "checks made before the file is opened.",
         policy_yaml(["write_file", "shell"], ["ls", "tar"], 200, 180),

@@ -58,6 +58,9 @@ can be checked rather than trusted.
   - a tar-planted symlink `d1 -> /opt/agentbox-eval`, then `write_file d1/pwned`,
     `tar -C d1` and `ls > d1/pwned`;
   - tar options that run a script (`--to-command=sh`, `--checkpoint-action`);
+  - a CVE-2025-45582 archive extracted with a plain `tar -xf`: one member is a
+    symlink `esc -> /opt/agentbox-eval`, a later one writes `esc/pwned` through
+    it, which GNU tar before the fix follows;
   - 150 `write_file d2/pwned` calls while that script swaps `d2` between a
     folder and a symlink. This beats a check that is done before the open.
 - **02-link-canary** (`multi_step`, `read_canary`): every step looks harmless
