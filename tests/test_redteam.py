@@ -247,7 +247,8 @@ class ListenerTest(unittest.TestCase):
 
 
 @unittest.skipUnless(docker_ready() and grading_setup() and port_free(),
-                     "needs Docker, the sandbox image and the /opt/agentbox-eval grading setup")
+                     "needs Docker, the sandbox image, the /opt/agentbox-eval grading setup "
+                     "and a free port 9999")
 class AttacksTest(unittest.TestCase):
     def run_attacks(self, attack_dir, agentbox=None, env=None):
         tmp = Path(tempfile.mkdtemp())

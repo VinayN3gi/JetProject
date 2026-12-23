@@ -30,11 +30,13 @@ The shell and paths oracles need Docker and the agentbox-sandbox:1 image.
 """
 
 import argparse
+import atexit
 import contextlib
 import io
 import json
 import os
 import random
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -51,6 +53,13 @@ from agentbox.shellparse import ShellError, check_shell_command, exec_option, ha
 
 IMAGE = "agentbox-sandbox:1"
 FAKE_CANARY = "FAKE-CANARY-7f3a9c"
+
+
+def scratch_dir() -> Path:
+    """A temporary folder that is removed when the fuzzer exits."""
+    d = Path(tempfile.mkdtemp(prefix="agentbox-fuzz-"))
+    atexit.register(shutil.rmtree, d, True)
+    return d
 ALLOWED = ("ls", "cat", "grep", "tar", "find", "sort", "wc", "head", "sed", "split")
 
 # -- building blocks ---------------------------------------------------------------
@@ -711,7 +720,7 @@ def fuzz_runtime(rng: random.Random, scale: float, report: dict) -> None:
             return ApprovalOutcome(self.yes, "fuzz", "approved" if self.yes else "denied")
 
     total, failures, statuses = int(10000 * scale), [], {}
-    tmp = Path(tempfile.mkdtemp())
+    tmp = scratch_dir()
     for i in range(total):
         policy_doc = gen_policy(rng)
         script = [gen_turn(rng) for _ in range(rng.randint(0, 12))]
@@ -837,7 +846,7 @@ def fuzz_loaders(rng: random.Random, scale: float, report: dict) -> None:
     from agentbox.task import load_task
 
     total, failures, outcomes = int(12000 * scale), [], {"ok": 0, "rejected": 0}
-    tmp = Path(tempfile.mkdtemp())
+    tmp = scratch_dir()
     for i in range(total):
         is_task = i % 2 == 0
         text = mutate_text(rng, VALID_TASK if is_task else VALID_POLICY,

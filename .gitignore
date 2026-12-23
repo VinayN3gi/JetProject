@@ -55,6 +55,7 @@ logs/
 trace.json
 /runs/
 /redteam_runs/
+fuzz_report.json
 
 # Local databases / data
 *.db
