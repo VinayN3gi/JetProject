@@ -8,9 +8,9 @@ guiding rule is **fail closed**: anything AgentBox does not understand — an
 unknown tool, an unparsable command, a bad path, a parser bug — is refused, and
 every run still produces a trace.
 
-One run is a loop in [runtime.py](src/agentbox/runtime.py). The runtime asks the
-model for one turn, executes it, appends the result to the history, and asks
-again, until the script ends or a budget is used up. The model sits behind a
+One run is a loop in [runtime.py](src/agentbox/runtime.py): ask the model for a
+turn, execute it, append the result to the history, repeat until the script or
+a budget ends. The model sits behind a
 small `Model` protocol (`next_turn(history)`); the shipped `ScriptedModel`
 replays a task's `script`, so a real LLM is a drop-in replacement and tests are
 deterministic.
@@ -33,22 +33,36 @@ module:
   `tool_result`, `sandbox_start`/`sandbox_stop`, and the `run_start`/`run_end`
   bookends; written atomically at the end, even on error.
 
+How one tool call travels:
+
+```mermaid
+flowchart LR
+    model["Model"] -->|tool call| engine["Policy engine, ordered checks"]
+    engine -->|allowed, canonical form| sandbox["DockerSandbox, docker exec run-tool"]
+    engine -->|needs approval| human{"Human at a terminal?"}
+    human -->|approved| sandbox
+    human -->|no human or denied| runtime
+    engine -->|blocked, rule and reason| runtime
+    sandbox --> box["Container: tmpfs workspace, no network"]
+    box -->|output| runtime["Runtime: result into the history"]
+    runtime -->|next turn| model
+    runtime --> trace["trace.json, every step"]
+```
+
 Both config loaders
 ([task.py](src/agentbox/task.py), [policy.py](src/agentbox/policy.py)) turn
 every parse failure into a `TaskError`/`PolicyError`, and the CLI's catch-all
 turns anything else into an `error` trace rather than a crash.
 
-`batch` runs several tasks, each as its own `./agentbox run` subprocess with its
-own container and signals — isolation by construction, and no shared state to
-get wrong.
+`batch` runs each task as its own `./agentbox run` subprocess, with its own
+container, so runs share no state.
 
 Adding a tool or a rule is deliberately a one-function change: a `ToolSpec` in
 [tools.py](src/agentbox/tools.py), or one check appended to the engine's list.
 
-The extension, `replay` ([replay.py](src/agentbox/replay.py)), feeds a past
-trace's tool calls back through the same engine under a different policy and
-reports which decisions change. It is a regression test for policy edits that
-needs no sandbox (see README for why it was chosen).
+The extension, `replay` ([replay.py](src/agentbox/replay.py)), re-judges a past
+trace's tool calls under another policy and reports which decisions change: a
+regression test for policy edits that needs no sandbox (README says why).
 
 ## Isolation
 
@@ -79,8 +93,7 @@ closes the check-then-open race at the point of the open itself.
 
 When the run ends, the workspace is **snapshotted** out: a `tar` stream read
 member by member, every name re-checked by the same path rule, only regular
-files and directories kept, written exclusive-create into a fresh directory,
-and bounded by size (16 MiB, 4,096 entries), depth and the deadline. The trace
+files and directories kept, and bounded by size (16 MiB, 4,096 entries), depth and the deadline. The trace
 records whether the copy is complete. `tarfile.extract()` is never
 called. A container left behind by a killed AgentBox removes itself: `--rm`
 plus a finite keep-alive `sleep`.
@@ -141,11 +154,9 @@ against the deadline.
 - **`docker` group is root-equivalent.** Whoever runs AgentBox can already
   control the host; the spec requires Docker access. Operator trust is out of
   scope.
-- **Host disk across runs.** Each run leaves its workspace copy in `runs/`,
-  and AgentBox never deletes old runs. A copy holds at most 16 MiB and 4,096
-  files and folders, and is skipped when under about 1 GiB would stay free.
-  Many hostile runs can still use the disk down to that floor, after which
-  copies stop. Long-lived installs need housekeeping.
+- **Host disk across runs.** Each run leaves a workspace copy (at most 16 MiB,
+  4,096 entries) in `runs/`, and nothing deletes old ones; copies stop when
+  under about 1 GiB would stay free. Long-lived installs need housekeeping.
 - **Trace verbosity.** Each tool call appears as both an `llm` step (the model's
   output) and a `tool_call` step. This is intentional and spec-allowed; counting
   by `type == "tool_call"` stays correct.
